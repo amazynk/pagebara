@@ -6,6 +6,8 @@ All notable changes to Pagebara are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
 ### Added
 
 - **Inspect before sharing** in All tools lists document actions, attachment entries,
@@ -263,7 +265,8 @@ The first public release.
   page colours and live text. It is built in CI and is not packaged for release yet.
 - **Packages.** AppImage, .deb, MSI and DMG.
 
-[Unreleased]: https://github.com/amazynk/pagebara/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/amazynk/pagebara/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/amazynk/pagebara/releases/tag/v0.3.0
 [0.2.4]: https://github.com/amazynk/pagebara/releases/tag/v0.2.4
 [0.2.3]: https://github.com/amazynk/pagebara/releases/tag/v0.2.3
 [0.2.2]: https://github.com/amazynk/pagebara/releases/tag/v0.2.2
