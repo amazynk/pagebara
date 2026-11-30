@@ -1,4 +1,5 @@
 import { AppState } from "state.slint";
+import { SharingState } from "sharing.slint";
 import { SpellState } from "spell-menu.slint";
 import { AboutPage } from "about.slint";
 import { AppearancePicker } from "appearance-picker.slint";
@@ -243,6 +244,15 @@ export component SettingsDialog inherits Dialog {
                                     clicked => { AppState.integration-action("", "open"); }
                                 }
                             }
+                        }
+                        PreferenceCard {
+                            Body { text: @tr("Document security"); color: Theme.text; font-weight: 600; }
+                            SettingsSwitch {
+                                label: @tr("Scan PDFs with local ClamAV before opening");
+                                checked: SharingState.scan-on-open;
+                                toggled(on) => { AppState.dialog-action("scan-on-open", on ? "on" : "off"); }
+                            }
+                            Hint { text: @tr("Requires a local ClamAV service. A signature match blocks the file before parsing."); }
                         }
                         if AppState.updates-available: PreferenceCard {
                             Body { text: @tr("Updates"); color: Theme.text; font-weight: 600; }

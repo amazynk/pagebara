@@ -2,6 +2,7 @@
 # finds the documents by name and title, then those with the phrase in their text, and
 # opening one shows the page with the phrase found.
 cursor on
+call record-external
 # The file picker hands focus to a protected PDF's password dialog.
 key ctrl+l
 call answer-file "$SAMPLES/lease-protected.pdf"
@@ -20,6 +21,8 @@ assert library.status contains up to date
 assert library.folders == samples
 # Pictures of the first pages are made for the rows in view.
 await library.thumbnails >= 8 10000
+# Indexing the samples, including the PDF with an open action, makes no external calls.
+assert external.count == 0
 call a11y-check
 screenshot 15-library.png
 # The folders are under the tool bar's Folders button.

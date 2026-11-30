@@ -318,6 +318,11 @@ impl<S: ViewSink> ViewBridge<S> {
     /// Scrolls so that point `v` (displayed points from the top) of page `i` is `margin`
     /// pixels below the top of the view.
     pub fn glide_to(&mut self, i: usize, v: f64, margin: f64) {
+        self.glide_to_point(i, None, v, margin);
+    }
+
+    /// With a horizontal target, also brings that part of a wide page into view.
+    pub fn glide_to_point(&mut self, i: usize, u: Option<f64>, v: f64, margin: f64) {
         if i >= self.view.viewport.layout().len() {
             return;
         }
@@ -332,7 +337,14 @@ impl<S: ViewSink> ViewBridge<S> {
         let (sx, sy) = vp.scroll();
         let (vw, _) = vp.size();
         // Sideways only when the page is not in view across.
-        let dx = if r.x >= sx && r.right() <= sx + vw {
+        let dx = if let Some(u) = u {
+            let x = r.x + u * k - sx;
+            if (margin..=vw - margin).contains(&x) {
+                0.0
+            } else {
+                x - vw / 2.0
+            }
+        } else if r.x >= sx && r.right() <= sx + vw {
             0.0
         } else {
             r.x - GAP - sx

@@ -14,6 +14,9 @@ assert settings.language == de
 assert mirrored == false
 wait 400
 screenshot 29-de-main.png
+click "Dokumentsicherheit" 200
+assert dialog == incoming
+key escape
 call show-dialog settings
 wait 300
 screenshot 29-de-settings.png
@@ -52,6 +55,9 @@ assert ui.language == ar
 assert ui.rtl == true
 wait 400
 screenshot 29-ar-main.png
+click "فحص قبل المشاركة" 200
+assert dialog == sharing
+key escape
 assert mirrored == true
 call show-dialog settings
 wait 300

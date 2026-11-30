@@ -1,8 +1,7 @@
 //! Opening a file's bytes and drawing or reading its pages.
 
-use pagebara_content::{Interpreter, extract_text};
 use pagebara_render::{PixelRect, RenderRequest, Renderer};
-use pagebara_syntax::{Dict, Document, Error, Object};
+use pagebara_syntax::{Document, Error, Object};
 
 use crate::image;
 
@@ -11,6 +10,7 @@ pub const MAX_SIDE: u32 = 8192;
 
 /// The document in `bytes`; a protected file opens only when it needs no password to read.
 pub fn open(bytes: Vec<u8>) -> Option<Document> {
+    let _budget = pagebara_render::background::enter();
     if bytes.len() as u64 > crate::MAX_FILE {
         return None;
     }
@@ -33,6 +33,7 @@ pub struct Bitmap {
 /// Draws `page` (0-based) fitted into the box; `None` when there is no such page or it
 /// cannot be drawn.
 pub fn render_fit(r: &Renderer, page: usize, max_w: u32, max_h: u32) -> Option<Bitmap> {
+    let _budget = pagebara_render::background::enter();
     let (w, h) = r.page_size(page)?;
     let (pw, ph, scale) = image::fit(w, h, max_w.min(MAX_SIDE), max_h.min(MAX_SIDE));
     let req = RenderRequest::new(
@@ -55,26 +56,7 @@ pub fn render_fit(r: &Renderer, page: usize, max_w: u32, max_h: u32) -> Option<B
 
 /// The text of each page, in reading order; stops once `limit` characters are collected.
 pub fn page_texts(doc: &Document, limit: usize) -> Vec<String> {
-    let tree = pagebara_pages::PageTree::load(doc);
-    let mut interp = Interpreter::new(doc);
-    let mut out = Vec::new();
-    let mut total = 0;
-    for p in tree.pages() {
-        let text = doc
-            .get(p.r)
-            .and_then(|o| {
-                let page = o.as_dict()?;
-                let res = resources(doc, page);
-                Some(extract_text(doc, &interp.page(page, &res)).text)
-            })
-            .unwrap_or_default();
-        total += text.len();
-        out.push(text);
-        if total >= limit {
-            break;
-        }
-    }
-    out
+    pagebara_render::background::index_text(doc, limit, usize::MAX, || false).0
 }
 
 /// The document title from its information dictionary.
@@ -84,20 +66,6 @@ pub fn title(doc: &Document) -> Option<String> {
     let s = text_string(&t)?;
     let s = s.trim();
     (!s.is_empty()).then(|| s.to_owned())
-}
-
-/// A page's resources: its own or inherited from the page tree.
-fn resources(doc: &Document, page: &Dict) -> Dict {
-    let mut cur = page.clone();
-    for _ in 0..64 {
-        if let Some(r) = doc.get_in(&cur, b"Resources").as_dict() {
-            return r.clone();
-        }
-        let parent = doc.get_in(&cur, b"Parent");
-        let Some(p) = parent.as_dict() else { break };
-        cur = p.clone();
-    }
-    Dict::new()
 }
 
 /// A PDF text string: UTF-16BE or UTF-8 with a byte order mark, else PDFDocEncoding.
@@ -167,7 +135,7 @@ mod tests {
     #[test]
     fn renders_page_one_fitted() {
         let doc = open(sample()).unwrap();
-        let r = Renderer::new(doc);
+        let r = Renderer::for_background(doc);
         let b = render_fit(&r, 0, 256, 256).unwrap();
         assert_eq!((b.width, b.height), (198, 256));
         assert_eq!(b.bgra.len(), 198 * 256 * 4);
@@ -185,6 +153,14 @@ mod tests {
         assert_eq!(texts.len(), 1);
         assert!(texts[0].contains("Hello"), "{texts:?}");
         assert_eq!(title(&doc).as_deref(), Some("Quarterly report"));
+    }
+
+    #[test]
+    fn index_respects_the_remaining_text_allowance() {
+        let doc = open(sample()).unwrap();
+        assert!(page_texts(&doc, 0).is_empty());
+        assert_eq!(page_texts(&doc, 2), ["He"]);
+        assert!(page_texts(&doc, 20)[0].contains("Hello"));
     }
 
     #[test]

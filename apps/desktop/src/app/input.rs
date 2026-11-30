@@ -1034,6 +1034,9 @@ impl App {
                     ),
                 );
             }
+            LinkAction::Other(kind) if kind == "JavaScript" => {
+                return self.message(s, &tr!("JS action blocked"));
+            }
             LinkAction::Other(kind) => {
                 let k = kind.clone();
                 return self.message(

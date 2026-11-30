@@ -39,6 +39,27 @@ fn dict(doc: &Document, num: u32) -> Dict {
 }
 
 #[test]
+fn unreadable_revision_links_leave_history_unknown() {
+    let original = String::from_utf8(classic(&BASIC, 1)).unwrap();
+    for link in ["/Prev -1", "/Prev (invalid)", "/XRefStm -1", "/XRefStm 1"] {
+        let bytes = original.replace("/Root 1 0 R>>", &format!("/Root 1 0 R {link}>>"));
+        let doc = Document::open(bytes.into_bytes()).unwrap();
+        assert_eq!(doc.has_previous_revision(), None, "{link}");
+        assert!(doc.catalog().is_some());
+    }
+}
+
+#[test]
+fn partial_cross_reference_stream_is_readable_but_history_is_unknown() {
+    let mut bytes = compressed();
+    let at = memchr::memmem::find(&bytes, b"/Size 6").unwrap();
+    bytes[at + 6] = b'7';
+    let doc = Document::open(bytes).unwrap();
+    assert_eq!(doc.has_previous_revision(), None);
+    assert!(doc.catalog().is_some());
+}
+
+#[test]
 fn classic_file() {
     let doc = Document::open(classic(&BASIC, 1)).unwrap();
     assert!(!doc.was_repaired());

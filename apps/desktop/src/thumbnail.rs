@@ -19,8 +19,10 @@ pub fn write(input: &Path, output: &Path, size: u32) -> i32 {
 }
 
 fn render(input: &Path, size: u32) -> io::Result<Vec<u8>> {
-    let doc = Document::open(std::fs::read(input)?).map_err(|e| io::Error::other(e.to_string()))?;
-    let r = Renderer::new(doc);
+    let _budget = pagebara_render::background::enter();
+    let doc = Document::open(pagebara_render::background::read_file(input)?)
+        .map_err(|e| io::Error::other(e.to_string()))?;
+    let r = Renderer::for_background(doc);
     let (w, h) = r.page_size(0).ok_or_else(|| io::Error::other("no pages"))?;
     let scale = size as f32 / w.max(h).max(1.0);
     let (pw, ph) = (

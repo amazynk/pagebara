@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use pagebara_content::oc::OptionalContent;
 use pagebara_content::{Matrix, Rect};
-use pagebara_syntax::{ObjRef, Object};
+use pagebara_syntax::{Dict, Document, ObjRef, Object};
 
 use crate::list::Prepared;
 use crate::{Annotations, Inner};
@@ -55,43 +55,39 @@ pub fn page_annotations(
         {
             continue;
         }
-        let Some(rect) = Rect::from_object(&doc.get_in(d, b"Rect")) else {
-            continue;
-        };
-        let ap = doc.get_in(d, b"AP");
-        let Some(ap) = ap.as_dict() else { continue };
-        let Some(n) = ap.get(b"N") else { continue };
-        // A stream, or a dictionary of states selected by /AS.
-        let form: Object = match &*doc.resolve(n) {
-            Object::Stream(_) => n.clone(),
-            Object::Dict(states) => {
-                let Some(state) = d.name(b"AS") else { continue };
-                match states.get(state) {
-                    Some(f) => f.clone(),
-                    None => continue,
-                }
-            }
-            _ => continue,
-        };
-        let fs = doc.resolve(&form);
-        let Some(fs) = fs.as_stream() else { continue };
-        let Some(bbox) = Rect::from_object(&doc.get_in(&fs.dict, b"BBox")) else {
-            continue;
-        };
-        let m = Matrix::from_object(&doc.get_in(&fs.dict, b"Matrix")).unwrap_or_default();
-        let t = bbox.transform(&m);
-        if t.width() <= 0.0 || t.height() <= 0.0 || rect.width() <= 0.0 || rect.height() <= 0.0 {
-            continue;
-        }
-        let a = Matrix::translate(-t.x0, -t.y0)
-            .then(&Matrix::scale(
-                rect.width() / t.width(),
-                rect.height() / t.height(),
-            ))
-            .then(&Matrix::translate(rect.x0, rect.y0));
-        if let Some(list) = r.form_list(&form, a) {
+        if let Some((form, placement)) = normal_appearance(doc, d)
+            && let Some(list) = r.form_list(&form, placement)
+        {
             out.push((list, Matrix::IDENTITY));
         }
     }
     out
+}
+
+/// Selects the normal appearance and fits its transformed bounding box into the annotation.
+pub fn normal_appearance(doc: &Document, d: &Dict) -> Option<(Object, Matrix)> {
+    let rect = Rect::from_object(&doc.get_in(d, b"Rect"))?;
+    let ap = doc.get_in(d, b"AP");
+    let normal = ap.as_dict()?.get(b"N")?;
+    let resolved = doc.resolve(normal);
+    let form = match &*resolved {
+        Object::Stream(_) => normal,
+        Object::Dict(states) => states.get(d.name(b"AS")?)?,
+        _ => return None,
+    };
+    let obj = doc.resolve(form);
+    let fs = obj.as_stream()?;
+    let bbox = Rect::from_object(&doc.get_in(&fs.dict, b"BBox"))?;
+    let m = Matrix::from_object(&doc.get_in(&fs.dict, b"Matrix")).unwrap_or_default();
+    let t = bbox.transform(&m);
+    if t.width() <= 0. || t.height() <= 0. || rect.width() <= 0. || rect.height() <= 0. {
+        return None;
+    }
+    let placement = Matrix::translate(-t.x0, -t.y0)
+        .then(&Matrix::scale(
+            rect.width() / t.width(),
+            rect.height() / t.height(),
+        ))
+        .then(&Matrix::translate(rect.x0, rect.y0));
+    placement.is_finite().then(|| (form.clone(), placement))
 }

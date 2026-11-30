@@ -13,7 +13,8 @@ use crate::{AppState, AppWindow, DialogKind, InfoRow};
 #[derive(Debug, Default)]
 pub struct DialogState {
     /// The address waiting for confirmation.
-    pub link: Option<String>,
+    link: Option<String>,
+    pub(super) sharing: super::sharing::Sharing,
 }
 
 pub fn wire(app: &Rc<App>, ui: &AppWindow) {
@@ -50,9 +51,15 @@ impl App {
     }
 
     pub fn ask_open_link(self: &Rc<Self>, s: &mut State, ui: &AppWindow, url: &str) {
-        s.dialog.link = Some(url.to_owned());
+        s.dialog.link = None;
+        let Some(url) = pagebara_app_core::web_link::parse(url) else {
+            let reason = tr!("Pagebara opens only HTTP and HTTPS links without sign-in details.");
+            return self.show_message(s, ui, &tr!("Link blocked"), &reason);
+        };
         let st = ui.global::<AppState>();
-        st.set_dialog_text(url.into());
+        st.set_dialog_title(url.host_str().unwrap_or_default().into());
+        st.set_dialog_text(url.as_str().into());
+        s.dialog.link = Some(url.into());
         st.set_dialog(DialogKind::OpenLink);
     }
 
@@ -60,6 +67,26 @@ impl App {
         let st = ui.global::<AppState>();
         st.set_dialog_error("".into());
         match kind {
+            DialogKind::Incoming => {
+                if s.tab_ref().is_some() {
+                    st.set_dialog(kind);
+                    super::incoming::sync(s, ui);
+                }
+                return;
+            }
+            DialogKind::Sharing => {
+                if ui.global::<crate::ViewState>().get_field_editing() {
+                    self.field_done(s, ui, true);
+                    if st.get_password_visible() {
+                        return;
+                    }
+                }
+                if s.tab_ref().is_some() {
+                    st.set_dialog(kind);
+                    self.inspect_sharing(s, ui);
+                }
+                return;
+            }
             DialogKind::Properties => {
                 let Some(t) = s.tab_ref() else { return };
                 let rows: Vec<InfoRow> = t
@@ -109,6 +136,8 @@ impl App {
                 };
             }
             DialogKind::Settings => {
+                ui.global::<crate::SharingState>()
+                    .set_scan_on_open(s.settings.system.scan_pdfs_on_open);
                 st.set_settings_section(0);
                 st.set_author(s.settings.author.as_str().into());
             }
@@ -142,8 +171,12 @@ impl App {
             st.set_password_visible(false);
             return self.show_active(s, ui);
         }
+        if kind == DialogKind::Sharing && action == "cancel" {
+            s.dialog.sharing.cancel();
+        }
         match action {
             "cancel" => {
+                s.dialog.link = None;
                 if kind == DialogKind::DrawSignature {
                     s.sign.strokes.clear();
                 }
@@ -180,6 +213,50 @@ impl App {
                     st.set_dialog_error(tr!("That is not the owner password.").into());
                 }
             }
+            "copy-sharing"
+                if kind == DialogKind::Sharing
+                    && s.dialog.sharing.belongs_to(s)
+                    && !s.dialog.sharing.report.is_empty() =>
+            {
+                match crate::clipboard::set_text(&s.dialog.sharing.report) {
+                    Ok(()) => self.message(s, &tr!("Sharing report copied as JSON.")),
+                    Err(e) => st.set_dialog_error(e.into()),
+                }
+            }
+            "sharing-mark" if kind == DialogKind::None => self.mark_sharing(s, ui),
+            "sharing-malware"
+                if kind == DialogKind::Sharing
+                    && s.dialog.sharing.belongs_to(s)
+                    && ui.global::<crate::SharingState>().get_ready() =>
+            {
+                self.run_sharing(s, ui, true)
+            }
+            "scan-pdf" if matches!(kind, DialogKind::None | DialogKind::Incoming) => {
+                self.show_dialog(s, ui, DialogKind::Incoming);
+                super::incoming::scan_current(s, ui);
+            }
+            "scan-on-open" if matches!(kind, DialogKind::Incoming | DialogKind::Settings) => {
+                s.settings.system.scan_pdfs_on_open = value == "on";
+                self.save_settings(s);
+                super::incoming::sync(s, ui);
+            }
+            "close-incoming" if kind == DialogKind::Incoming => {
+                st.set_dialog(DialogKind::None);
+                self.close_tab(s, ui, s.active, false);
+            }
+            "dismiss-security" if kind == DialogKind::None => {
+                if let Some(tab) = s.tab() {
+                    tab.security.dismissed = true;
+                }
+                super::incoming::sync(s, ui);
+            }
+            "sharing-page" if kind == DialogKind::Sharing => self.sharing_page(s, ui, value),
+            "sharing-sanitize" if kind == DialogKind::Sharing && s.dialog.sharing.belongs_to(s) => {
+                st.set_tool(6);
+                self.tool_changed(s, ui);
+                self.show_dialog(s, ui, DialogKind::RedactApply);
+            }
+            "save-sharing" if kind == DialogKind::Sharing => self.save_sharing(s, ui),
             "split" => self.split(s, ui),
             "crop" => self.crop(s, ui, false),
             "uncrop" => self.crop(s, ui, true),
@@ -191,7 +268,7 @@ impl App {
             }
             "save-drawing" => self.save_drawing(s, ui, value),
             "rename" => self.rename_signature(s, ui, value),
-            "open-link" => {
+            "open-link" if kind == DialogKind::OpenLink => {
                 st.set_dialog(DialogKind::None);
                 if let Some(url) = s.dialog.link.take() {
                     crate::links::open(&url);

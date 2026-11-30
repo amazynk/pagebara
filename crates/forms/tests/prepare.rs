@@ -37,6 +37,48 @@ fn add(form: &mut Form, doc: &mut Document, kind: FieldKind, rect: Rect) -> Stri
         .1
 }
 
+#[test]
+fn editing_a_button_preserves_its_blocked_action() {
+    for (subtype, expected) in [
+        (b"JavaScript".as_slice(), ButtonAction::JavaScript),
+        (b"SubmitForm".as_slice(), ButtonAction::Other),
+    ] {
+        let mut doc = blank();
+        let mut form = Form::load(&doc);
+        let name = add(
+            &mut form,
+            &mut doc,
+            FieldKind::PushButton,
+            Rect::new(10.0, 10.0, 80.0, 30.0),
+        );
+        let widget = form.field(&name).unwrap().widgets[0].id;
+        let mut dict = doc.get(widget).unwrap().as_dict().unwrap().clone();
+        let mut action = pagebara_syntax::Dict::new();
+        action.set(b"S", Object::name(subtype));
+        dict.set(b"A", action.clone());
+        doc.set(widget, dict);
+        let mut props = form.props(&doc, &name).unwrap();
+        assert_eq!(props.action, expected);
+        props.caption = "Continue".into();
+        form.set_props(&mut doc, &name, &props).unwrap();
+        let saved = Document::open(doc.save_full().unwrap()).unwrap();
+        let saved_form = Form::load(&saved);
+        assert_eq!(saved_form.button_action(&saved, &name), expected);
+        let id = saved_form.field(&name).unwrap().widgets[0].id;
+        assert_eq!(
+            saved
+                .get(id)
+                .unwrap()
+                .as_dict()
+                .unwrap()
+                .get(b"A")
+                .unwrap()
+                .as_dict(),
+            Some(&action)
+        );
+    }
+}
+
 /// Every widget has a normal appearance stream (or one per state).
 fn all_have_appearances(doc: &Document, form: &Form) {
     for f in &form.fields {

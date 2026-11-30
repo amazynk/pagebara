@@ -17,4 +17,4 @@ pub mod pdf;
 mod win;
 
 /// Largest file read (bigger files get no thumbnail, preview or index text).
-pub const MAX_FILE: u64 = 512 << 20;
+pub use pagebara_render::background::MAX_FILE;

@@ -317,6 +317,7 @@ fn locked(s: &State, path: &Path) -> bool {
 /// A document: its name without `.pdf`, where it is and its pages.
 fn doc_row(s: &State, path: &Path) -> LibraryRow {
     let pages = match s.library.index.files.get(path) {
+        Some(f) if f.incomplete => tr!("Indexing incomplete"),
         // TRANSLATORS: in the library list, a password-protected document
         Some(f) if f.error.is_some() => tr!("locked"),
         Some(f) => trn!("{n} page", "{n} pages", f.pages.len()),

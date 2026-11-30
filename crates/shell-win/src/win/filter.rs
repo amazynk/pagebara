@@ -24,7 +24,6 @@ use windows::Win32::UI::Shell::PropertiesSystem::{
 use windows_core::{BOOL, GUID, HRESULT, PCWSTR, PWSTR, Ref, Result, implement};
 
 use super::{clsid, guard, guard_hr, read_stream};
-use crate::MAX_FILE;
 use crate::chunks::{Chunker, Prop, Read, document_chunks};
 
 /// `PKEY_Search_Contents` (PSGUID_STORAGE, PID_STG_CONTENTS).
@@ -207,11 +206,7 @@ impl IPersistFile_Impl for Filter_Impl {
             }
             // SAFETY: a non-null, NUL-terminated wide string from the caller.
             let path = unsafe { name.to_string() }.map_err(|_| E_INVALIDARG)?;
-            let len = std::fs::metadata(&path).map_err(|_| E_FAIL)?.len();
-            if len > MAX_FILE {
-                return Err(E_FAIL.into());
-            }
-            self.load(std::fs::read(&path).map_err(|_| E_FAIL)?)
+            self.load(pagebara_render::background::read_file(path.as_ref()).map_err(|_| E_FAIL)?)
         })
     }
 

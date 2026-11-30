@@ -6,6 +6,52 @@ All notable changes to Pagebara are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Inspect before sharing** in All tools lists document actions, attachment entries,
+  metadata, signatures and earlier revisions. Save a separate copy with selected entries
+  removed, including metadata and associated files in nested dictionaries. Pagebara
+  checks the copy before making it available. If selected data is still reachable, or
+  the file structure or its revision history is incomplete, the copy cannot be exported.
+
+- The sharing inspector now lists page locations for privacy findings, compares printed
+  link hosts with their destinations, and reads QR destinations locally. It identifies
+  common attachment types, checks nested PDFs and ZIPs within limits, and can copy a JSON
+  report that includes skipped checks. Possible failed redactions and mismatches appear first.
+  Show a finding to highlight its location and return without losing your removal choices.
+  Before saving, the inspector warns when covered text will still be readable in the copy.
+  It locates text beneath opaque light or colored rectangles and unmasked images, including
+  tight covers, filled annotations, and several rectangles drawn together. A covered word
+  on a searchable scan raises a warning. An ordinary OCR layer appears as a document detail.
+
+- When you open a PDF, Pagebara warns about JavaScript, automatic actions, blocked links,
+  and executable attachment names. **Review security** shows what triggered the warning
+  and lets you close the document. Turn on local ClamAV scanning to block signature matches
+  before a file opens.
+- **Document security** and **Inspect before sharing** are available beside Save.
+  Opening a PDF that asks to run JavaScript shows **JS action blocked**. The security
+  report explains when the script was set to run.
+  Dismissing the warning keeps a marked shield on that PDF. The **Security** command
+  group and macOS menu also offer both reviews and a whole-file scan.
+- From a sharing finding you can mark a covered area, preview it, and verify the redacted copy.
+  The inspector checks pages inside attachments and can scan their contents with local ClamAV.
+
+### Fixed
+
+- Web links in PDFs and form buttons show the destination host before opening. Local
+  paths, custom protocols and addresses with sign-in details are blocked.
+- Folder indexing and file-manager previews limit how much of a PDF they read and how
+  much memory their decoders can reserve. Nested drawings share a limit with the page
+  instructions that invoke them. Folder indexing can stop between pages.
+- Damaged progressive JPEGs embedded in a PDF now render consistently when decoded
+  across multiple threads.
+
+### Security
+
+- Updated the URL parser and the cryptography library used to verify update signatures.
+  The updates address [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592.html)
+  and [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
+
 ## [0.2.4] - 2026-11-26
 
 ### Fixed

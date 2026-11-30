@@ -1,0 +1,155 @@
+import { Theme } from "theme.slint";
+import { RowLayout } from "components/row.slint";
+import { AppState, DialogKind } from "state.slint";
+import { Button } from "components/button.slint";
+import { Dialog, KeepInView } from "components/panel.slint";
+import { Check } from "components/controls.slint";
+import { Heading, Body, Hint, ErrorText, Buttons, Note } from "components/dialog-parts.slint";
+
+export struct SharingRow { heading: string, label: string, page: int, tool: int, action: string, can-mark: bool }
+
+export global SharingState {
+    in property <string> security-issue;
+    in property <bool> alert-dismissed;
+    out property <string> security-alert: alert-dismissed ? "" : security-issue;
+    in property <string> security-summary;
+    in property <[string]> security-rows;
+    in property <string> security-limit;
+    in property <bool> security-match;
+    in property <bool> scan-on-open;
+    in property <string> file-scan;
+    in property <bool> file-scanning;
+    in property <bool> has-attachments;
+    in property <bool> scanned;
+    in property <string> scan-summary;
+    in property <bool> can-mark;
+    in property <bool> mark-added;
+    in property <string> summary;
+    in property <string> warning;
+    in property <string> review-label;
+    in-out property <length> scroll-offset;
+    in property <[SharingRow]> rows;
+    in property <bool> signed;
+    in property <bool> ready;
+    in property <bool> report-ready;
+    in-out property <bool> metadata;
+    in-out property <bool> actions;
+    in-out property <bool> attachments;
+}
+
+export component SecurityBanner inherits Rectangle {
+    background: SharingState.security-match ? Theme.danger-soft : Theme.warning-soft;
+    height: layout.preferred-height;
+    layout := RowLayout {
+        padding: 6px; spacing: 8px;
+        Image { source: @image-url("icons/shield-alert.svg"); width: 18px; height: 18px; colorize: SharingState.security-match ? Theme.danger : Theme.warning; }
+        Body { text: SharingState.security-alert; color: Theme.text; accessible-role: text; accessible-live-region: polite; vertical-alignment: center; horizontal-stretch: 1; }
+        Button { text: @tr("Review security"); clicked => { AppState.show-dialog(DialogKind.incoming); } }
+        Button { text: @tr("Dismiss alert"); clicked => { AppState.dialog-action("dismiss-security",""); } }
+    }
+}
+
+export component SharingBanner inherits Rectangle {
+    background: Theme.chrome;
+    height: layout.preferred-height;
+    layout := RowLayout {
+        padding: 6px;
+        spacing: 12px;
+        Button {
+            text: @tr("Back to findings");
+            clicked => { AppState.show-dialog(DialogKind.sharing); }
+        }
+        Body { text: SharingState.review-label; horizontal-stretch: 1; vertical-alignment: center; accessible-role: text; }
+        if SharingState.can-mark: Button { text: @tr("Mark this area"); clicked => {AppState.dialog-action("sharing-mark","");} }
+        if SharingState.mark-added: Button { text: @tr("Apply redactions…"); clicked => { AppState.show-dialog(DialogKind.redact-apply); } }
+    }
+}
+
+export component IncomingDialog inherits Dialog {
+    title: @tr("Document security");
+    card-width: 600px;
+    Heading { text: root.title; }
+    Body { text: SharingState.security-summary; }
+    if SharingState.security-rows.length > 0: KeepInView {
+        height: min(174px, evidence.preferred-height);
+        inner-height: evidence.preferred-height;
+        evidence := VerticalLayout {
+            width: parent.width - 8px;
+            spacing: 6px;
+            for row in SharingState.security-rows: Body { text: row; accessible-role: text; }
+        }
+    }
+    if SharingState.security-limit != "": Note { text: @tr("Security check incomplete. {}", SharingState.security-limit); level: 1; }
+    Heading { text: @tr("Malware scan"); font-size: Theme.font-body; }
+    Body { text: SharingState.file-scan; accessible-live-region: polite; }
+    Button { text: @tr("Scan this PDF"); enabled: !SharingState.file-scanning; clicked => { AppState.dialog-action("scan-pdf",""); } }
+    Hint { text: AppState.encrypted
+        ? @tr("ClamAV scans the saved PDF on this device. The password may prevent it from checking the contents.")
+        : @tr("ClamAV scans the last saved version of this PDF on this device."); }
+    Check {
+        text: @tr("Scan PDFs with local ClamAV before opening");
+        checked: SharingState.scan-on-open;
+        toggled => { AppState.dialog-action("scan-on-open", self.checked ? "on" : "off"); }
+    }
+    Buttons {
+        Button { text: @tr("Close document"); clicked => { AppState.dialog-action("close-incoming",""); } }
+        sharing-review := Button { text: @tr("Inspect before sharing"); clicked => { AppState.show-dialog(DialogKind.sharing); } }
+        Button { text: @tr("Done"); primary: true; clicked => { AppState.dialog-action("cancel",""); } }
+    }
+}
+
+export component SharingDialog inherits Dialog {
+    title: @tr("Inspect before sharing");
+    card-width: 650px;
+    Heading { text: root.title; }
+    Body { text: SharingState.summary; }
+    if SharingState.rows.length > 0: KeepInView {
+        height: min(245px, entries.preferred-height);
+        content-y <=> SharingState.scroll-offset;
+        inner-height: entries.preferred-height;
+        entries := VerticalLayout {
+            width: parent.width - 8px;
+            spacing: 5px;
+            for row[index] in SharingState.rows: VerticalLayout {
+                spacing: 4px;
+                if row.heading != "": Heading { text: row.heading; font-size: Theme.font-body; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Body { text: row.label; horizontal-stretch: 1; vertical-alignment: center; accessible-role: text; }
+                    if row.page > 0: Button {
+                        text: row.action;
+                        enabled: SharingState.ready;
+                        accessible-description: row.label;
+                        clicked => { AppState.dialog-action("sharing-page", index); }
+                    }
+                }
+            }
+        }
+    }
+    if SharingState.scan-summary != "": Body {text: SharingState.scan-summary; accessible-live-region: polite;}
+    if SharingState.has-attachments: Button {
+        text: SharingState.scanned ? @tr("Scan attachments again") : @tr("Scan attachments for malware");
+        enabled: SharingState.ready;
+        accessible-description: @tr("Use a local ClamAV service to check attachment contents.");
+        clicked => {AppState.dialog-action("sharing-malware","");}
+    }
+    if SharingState.signed: Note { text: @tr("Digital signatures will be invalid in the saved copy."); }
+    Heading { text: @tr("Remove from the copy"); }
+    Check { text: @tr("Document metadata and private application data"); enabled: SharingState.ready; checked <=> SharingState.metadata; }
+    Check { text: @tr("Scripts, automatic actions and links to websites or files"); enabled: SharingState.ready; checked <=> SharingState.actions; }
+    Check { text: @tr("Embedded files and attachment references"); enabled: SharingState.ready; checked <=> SharingState.attachments; }
+    Hint { text: @tr("Saving also removes earlier revisions. Page text, comments, form values and QR images stay in the copy."); }
+    if SharingState.warning != "": Note { text: SharingState.warning; level: 1; }
+    ErrorText { }
+    Buttons {
+        Button { text: @tr("Copy report"); enabled: SharingState.report-ready; clicked => { AppState.dialog-action("copy-sharing", ""); } }
+        Button { text: @tr("Redact and sanitize…"); enabled: SharingState.ready; clicked => { AppState.dialog-action("sharing-sanitize", ""); } }
+        Button { text: @tr("Close"); clicked => { AppState.dialog-action("cancel", ""); } }
+        Button {
+            text: @tr("Save copy…");
+            primary: true;
+            enabled: SharingState.ready;
+            clicked => { AppState.dialog-action("save-sharing", ""); }
+        }
+    }
+}

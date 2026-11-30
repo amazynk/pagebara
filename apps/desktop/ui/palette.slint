@@ -34,6 +34,7 @@ export global PaletteState {
     // TRANSLATORS: headings of the groups of commands in the All tools list
     property <string> g-file: @tr("File");
     property <string> g-tools: @tr("Tools");
+    property <string> g-security: @tr("Security");
     property <string> g-protect: @tr("Protect and sign");
     property <string> g-output: @tr("Output tools");
     property <string> g-view: @tr("View");
@@ -58,6 +59,9 @@ export global PaletteState {
         { id: "tool-7", title: @tr("Edit text and images"), group: g-tools, shortcut: "Ctrl+E", icon: @image-url("icons/edit.svg"), enabled: view },
         { id: "organize", title: @tr("Organize pages"), group: g-tools, icon: @image-url("icons/organize.svg"), enabled: has-doc },
         { id: "ocr", title: @tr("Recognize text…"), group: g-tools, icon: @image-url("icons/text.svg"), enabled: has-doc },
+        { id: "incoming", title: @tr("Document security"), group: g-security, icon: @image-url("icons/shield-outline.svg"), enabled: has-doc },
+        { id: "scan-pdf", title: @tr("Scan this PDF"), group: g-security, icon: @image-url("icons/search.svg"), enabled: has-doc },
+        { id: "sharing", title: @tr("Inspect before sharing"), group: g-security, icon: @image-url("icons/file-search.svg"), enabled: has-doc },
         { id: "protect", title: @tr("Protect…"), group: g-protect, icon: @image-url("icons/shield.svg"), enabled: has-doc },
         { id: "tool-6", title: @tr("Redact"), group: g-protect, icon: @image-url("icons/eye-off.svg"), enabled: view },
         { id: "signatures", title: @tr("Signatures"), group: g-protect, icon: @image-url("icons/sign.svg"), enabled: view },
@@ -131,6 +135,12 @@ export global PaletteState {
             SigningState.panel-open = true;
         } else if id == "sign-cert" {
             SigningState.action("open-sign", "");
+        } else if id == "incoming" {
+            AppState.show-dialog(DialogKind.incoming);
+        } else if id == "scan-pdf" {
+            AppState.dialog-action("scan-pdf", "");
+        } else if id == "sharing" {
+            AppState.show-dialog(DialogKind.sharing);
         } else if id == "optimize" {
             AppState.show-dialog(DialogKind.optimize);
         } else if id == "pdfa" {

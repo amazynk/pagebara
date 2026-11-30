@@ -12,8 +12,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 pagebara-syntax.workspace = true
-pagebara-pages.workspace = true
-pagebara-content.workspace = true
 pagebara-render.workspace = true
 
 [target.'cfg(windows)'.dependencies]

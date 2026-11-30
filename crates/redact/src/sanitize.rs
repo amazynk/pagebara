@@ -9,6 +9,7 @@ use crate::fonts;
 use crate::geom::Matrix;
 use crate::mark::annots;
 use crate::prune;
+use crate::resource_names::{DictionaryRole, ResourceMaps};
 use crate::rewrite::{Res, Rewriter};
 
 /// What [`sanitize`] removes. [`Default`] is the recommended set for sharing a redacted
@@ -120,37 +121,39 @@ pub fn sanitize(doc: &mut Document, opts: &Sanitize) -> SanitizeReport {
     } else {
         fonts::Removed::new()
     };
-    if opts.metadata {
-        let mut t = doc.trailer().clone();
-        if t.remove(b"Info").is_some() {
+    let objects = doc.object_numbers();
+    let maps = ResourceMaps::find(doc, &objects, usize::MAX)
+        .expect("in-memory document fits address space");
+    if opts.metadata || opts.embedded_files {
+        let mut trailer = doc.trailer().clone();
+        if opts.metadata && trailer.remove(b"Info").is_some() {
             rep.metadata += 1;
-            doc.set_trailer(t);
+        }
+        strip_private_entries(&mut trailer, DictionaryRole::Object, opts, &mut rep);
+        if &trailer != doc.trailer() {
+            doc.set_trailer(trailer);
         }
     }
     if opts.embedded_files {
         set_catalog_key(doc, b"Collection", Object::Null);
     }
     // Per object.
-    for num in doc.object_numbers() {
+    for num in objects {
         let Some(r) = doc.reference(num) else {
             continue;
         };
         let Some(o) = doc.get(r) else { continue };
         let mut o = (*o).clone();
         let before = o.clone();
-        if let Some(d) = dict_mut(&mut o) {
-            if opts.metadata {
-                for k in [&b"Metadata"[..], b"PieceInfo"] {
-                    if d.remove(k).is_some() {
-                        rep.metadata += 1;
-                    }
-                }
-            }
+        let role = maps.role(num);
+        if opts.metadata || opts.embedded_files {
+            strip_private_values(&mut o, role, opts, &mut rep);
+        }
+        if role != DictionaryRole::Names
+            && let Some(d) = dict_mut(&mut o)
+        {
             if opts.javascript {
                 rep.scripts += strip_scripts(doc, d);
-            }
-            if opts.embedded_files && d.remove(b"AF").is_some() {
-                rep.embedded_files += 1;
             }
             if opts.thumbnails && d.name(b"Type") == Some(b"Page") && d.remove(b"Thumb").is_some() {
                 rep.thumbnails += 1;
@@ -216,6 +219,43 @@ pub fn sanitize(doc: &mut Document, opts: &Sanitize) -> SanitizeReport {
     // Last, when what still shows the glyphs is known.
     rep.glyphs_blanked = fonts::prune(doc, &removed, &mut rep.warnings).glyphs;
     rep
+}
+
+// Direct dictionaries can carry metadata and associated files just like indirect objects.
+fn strip_private_values(
+    o: &mut Object,
+    role: DictionaryRole,
+    opts: &Sanitize,
+    rep: &mut SanitizeReport,
+) {
+    if let Some(d) = dict_mut(o) {
+        strip_private_entries(d, role, opts, rep);
+    } else if let Object::Array(items) = o {
+        for item in items {
+            strip_private_values(item, DictionaryRole::Object, opts, rep);
+        }
+    }
+}
+
+fn strip_private_entries(
+    d: &mut Dict,
+    role: DictionaryRole,
+    opts: &Sanitize,
+    rep: &mut SanitizeReport,
+) {
+    if role != DictionaryRole::Names && opts.metadata {
+        for key in [b"Metadata".as_slice(), b"PieceInfo"] {
+            if d.remove(key).is_some() {
+                rep.metadata += 1;
+            }
+        }
+    }
+    if role != DictionaryRole::Names && opts.embedded_files && d.remove(b"AF").is_some() {
+        rep.embedded_files += 1;
+    }
+    for (key, child) in &mut d.0 {
+        strip_private_values(child, role.child(key.as_bytes()), opts, rep);
+    }
 }
 
 fn dict_mut(o: &mut Object) -> Option<&mut Dict> {

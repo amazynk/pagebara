@@ -40,7 +40,9 @@ pub enum ButtonAction {
     Uri(String),
     /// A named action: `NextPage`, `PrevPage`, `FirstPage`, `LastPage`, `Print`, ...
     Named(String),
-    /// An action we keep as it is (JavaScript, submit, ...).
+    /// A JavaScript action preserved when editing the button.
+    JavaScript,
+    /// Another action we keep as it is, such as submitting the form.
     Other,
 }
 
@@ -241,6 +243,7 @@ pub(crate) fn action_of(doc: &Document, widget: &Dict) -> ButtonAction {
     };
     match a.name(b"S") {
         Some(b"ResetForm") if a.get(b"Fields").is_none() => ButtonAction::ResetForm,
+        Some(b"JavaScript") => ButtonAction::JavaScript,
         Some(b"URI") => doc
             .get_in(a, b"URI")
             .as_string()
@@ -267,7 +270,7 @@ fn action_object(a: &ButtonAction) -> Option<Dict> {
             d.set(b"S", Object::name(b"Named"));
             d.set(b"N", Object::name(n.as_bytes()));
         }
-        ButtonAction::None | ButtonAction::Other => return None,
+        ButtonAction::None | ButtonAction::JavaScript | ButtonAction::Other => return None,
     }
     Some(d)
 }
@@ -595,7 +598,9 @@ impl Form {
                 let flags = d.int(b"F").unwrap_or(4);
                 let flags = if p.hidden { flags | 2 } else { flags & !2 };
                 d.set(b"F", Object::Int(flags));
-                if kind == FieldKind::PushButton && p.action != ButtonAction::Other {
+                if kind == FieldKind::PushButton
+                    && !matches!(p.action, ButtonAction::JavaScript | ButtonAction::Other)
+                {
                     match action_object(&p.action) {
                         Some(a) => d.set(b"A", a),
                         None => {

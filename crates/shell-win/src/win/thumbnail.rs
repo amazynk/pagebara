@@ -46,7 +46,7 @@ impl IThumbnailProvider_Impl for Thumbnail_Impl {
             let bytes = self.data.borrow_mut().take().ok_or(E_UNEXPECTED)?;
             let doc = pdf::open(bytes).ok_or(E_FAIL)?;
             let size = cx.clamp(1, MAX_THUMBNAIL);
-            let b = pdf::render_fit(&Renderer::new(doc), 0, size, size).ok_or(E_FAIL)?;
+            let b = pdf::render_fit(&Renderer::for_background(doc), 0, size, size).ok_or(E_FAIL)?;
             let h = dib(&b)?;
             // SAFETY: both out-pointers are non-null (checked above) and owned by the caller.
             unsafe {

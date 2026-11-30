@@ -53,7 +53,7 @@ pub fn repair(src: &[u8]) -> Xref {
             Some(b"ObjStm") => {
                 if let Object::Stream(s) = &obj
                     && let Ok(data) = decode_direct(src, s)
-                    && let Some(stm) = ObjStm::new(data, &s.dict)
+                    && let Some(stm) = ObjStm::new(data.data, &s.dict)
                 {
                     objstms.push((num, stm));
                 }
@@ -110,6 +110,7 @@ pub fn repair(src: &[u8]) -> Xref {
         trailer,
         kind: Kind::Repaired,
         startxref: 0,
+        previous_revision: None,
     }
 }
 

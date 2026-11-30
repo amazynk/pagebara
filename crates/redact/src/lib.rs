@@ -56,6 +56,7 @@ mod mark;
 mod overlay;
 mod path;
 mod prune;
+pub mod resource_names;
 mod rewrite;
 mod sanitize;
 mod scrub;

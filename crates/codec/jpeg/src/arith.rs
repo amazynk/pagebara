@@ -1117,13 +1117,13 @@ struct Progress {
 }
 
 impl Progress {
-    /// Block until scan `j` has finished MCU row `k`.
-    fn wait(&self, j: usize, k: u32) {
-        if self.done[j].load(Ordering::Acquire) > k {
+    /// Wait for a completed row count, or for the entire scan with `u32::MAX`.
+    fn wait_for_rows(&self, j: usize, rows: u32) {
+        if self.done[j].load(Ordering::Acquire) >= rows {
             return;
         }
         let mut g = self.lock.lock().unwrap_or_else(|e| e.into_inner());
-        while self.done[j].load(Ordering::Acquire) <= k {
+        while self.done[j].load(Ordering::Acquire) < rows {
             g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
         }
     }
@@ -1138,11 +1138,20 @@ impl Progress {
 
 /// Marks a scan finished however its worker ends (cut short, error, panic), so later scans
 /// waiting on it never hang.
-struct Finish<'a>(&'a Progress, usize);
+struct Finish<'a> {
+    progress: &'a Progress,
+    scan: usize,
+    predecessors: &'a [usize],
+}
 
 impl Drop for Finish<'_> {
     fn drop(&mut self) {
-        self.0.publish(self.1, u32::MAX);
+        // After a short scan its successors still depend on the earlier scans for the
+        // remaining rows. Only release those rows once the predecessors have finished.
+        for &i in self.predecessors {
+            self.progress.wait_for_rows(i, u32::MAX);
+        }
+        self.progress.publish(self.scan, u32::MAX);
     }
 }
 
@@ -1250,7 +1259,11 @@ fn decode_pipelined(
     );
 
     let run = |j: usize| -> Result<bool> {
-        let _finish = Finish(&progress, j);
+        let _finish = Finish {
+            progress: &progress,
+            scan: j,
+            predecessors: &deps[j],
+        };
         let pl = plans[j];
         let s = pl.scan;
         let end = s.data_end.min(data.len());
@@ -1290,7 +1303,7 @@ fn decode_pipelined(
             }
             let k = row / cv0;
             for &i in &deps[j] {
-                progress.wait(i, k);
+                progress.wait_for_rows(i, k + 1);
             }
             let mut guards: Vec<_> = s
                 .comps
@@ -1501,4 +1514,41 @@ fn block(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Finish, Progress};
+    use std::sync::{Condvar, Mutex, atomic::AtomicU32, mpsc};
+    use std::time::Duration;
+
+    #[test]
+    fn short_scan_waits_for_earlier_rows_before_releasing_successors() {
+        let progress = Progress {
+            done: vec![AtomicU32::new(1), AtomicU32::new(1)],
+            lock: Mutex::new(()),
+            cv: Condvar::new(),
+        };
+        let (started, starting) = mpsc::sync_channel(0);
+        let (finished, finishing) = mpsc::channel();
+        std::thread::scope(|scope| {
+            let progress = &progress;
+            pagebara_thread::spawn_scoped(scope, "test-jpeg-scan", move || {
+                let short_scan = Finish {
+                    progress,
+                    scan: 1,
+                    predecessors: &[0],
+                };
+                started.send(()).unwrap();
+                drop(short_scan);
+                finished.send(()).unwrap();
+            });
+            starting.recv().unwrap();
+            let early = finishing.recv_timeout(Duration::from_millis(50));
+            progress.publish(0, u32::MAX);
+            assert_eq!(early, Err(mpsc::RecvTimeoutError::Timeout));
+            finishing.recv().unwrap();
+            progress.wait_for_rows(1, u32::MAX);
+        });
+    }
 }

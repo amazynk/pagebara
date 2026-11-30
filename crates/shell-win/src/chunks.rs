@@ -5,7 +5,7 @@
 use pagebara_syntax::Document;
 
 /// Text indexed per document at most (UTF-8 bytes, before conversion).
-pub const MAX_TEXT: usize = 64 << 20;
+pub use pagebara_render::background::MAX_INDEX_TEXT as MAX_TEXT;
 
 /// Which property a chunk's text belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

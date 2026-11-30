@@ -11,8 +11,8 @@
 //!   sample older than [`FRESH`]) and at most every [`RESAMPLE`] while decodes overlap; the
 //!   reservations outstanding then count as allocated already. Concurrent decodes share it.
 //! * Thumbnail workers ([`Share::Thumbnails`], [`enter_share`]) together get a
-//!   quarter of it, so many parallel thumbnails cannot exhaust it between them.
-//! * Unknown available memory: everything fits (the decoders' fixed caps still apply).
+//!   quarter of it, capped at 256 MiB even when available memory is unknown.
+//! * Unknown available memory: foreground reservations fit (the decoders' fixed caps still apply).
 //! * Tests and GUI checks: [`MemoryBudget::fixed`] with [`with_budget`] (this thread), or
 //!   `PAGEBARA_MEMORY_BUDGET` (bytes, or with a K, M or G suffix) for the whole process.
 //!
@@ -74,6 +74,21 @@ struct State {
     /// Of `reserved`, by [`Share::Thumbnails`].
     reserved_thumbs: u64,
     count: usize,
+}
+
+impl State {
+    fn available(&self, share: Share) -> Option<u64> {
+        let free = self.pool.map(|pool| pool.saturating_sub(self.reserved));
+        if share == Share::Full {
+            return free;
+        }
+        // Background decoding stays bounded even when the OS cannot estimate free RAM.
+        let limit = (256 << 20).min(self.pool.map_or(u64::MAX, |pool| pool / 4));
+        Some(
+            free.unwrap_or(u64::MAX)
+                .min(limit.saturating_sub(self.reserved_thumbs)),
+        )
+    }
 }
 
 /// A shared memory budget (the process has one, [`global`]; tests make their own).
@@ -144,17 +159,13 @@ impl MemoryBudget {
     ) -> Result<Reservation, NeedsMemory> {
         let mut s = self.state.lock();
         self.sample(&mut s, Instant::now());
-        if let Some(pool) = s.pool {
-            let mut free = pool.saturating_sub(s.reserved);
-            if share == Share::Thumbnails {
-                free = free.min((pool / 4).saturating_sub(s.reserved_thumbs));
-            }
-            if bytes > free {
-                return Err(NeedsMemory {
-                    needed: to_free(bytes),
-                    free: to_free(free),
-                });
-            }
+        if let Some(free) = s.available(share)
+            && bytes > free
+        {
+            return Err(NeedsMemory {
+                needed: to_free(bytes),
+                free: to_free(free),
+            });
         }
         s.reserved += bytes;
         s.count += 1;
@@ -183,12 +194,7 @@ impl MemoryBudget {
     fn unreserved(&self, share: Share) -> Option<u64> {
         let mut s = self.state.lock();
         self.sample(&mut s, Instant::now());
-        let pool = s.pool?;
-        let mut free = pool.saturating_sub(s.reserved);
-        if share == Share::Thumbnails {
-            free = free.min((pool / 4).saturating_sub(s.reserved_thumbs));
-        }
-        Some(free)
+        s.available(share)
     }
 
     fn release(&self, bytes: u64, share: Share, count: bool) {
@@ -585,6 +591,15 @@ mod tests {
         assert_eq!(share(), Share::Thumbnails);
         drop(_g);
         assert_eq!(share(), Share::Full);
+    }
+
+    #[test]
+    fn background_decodes_still_have_a_limit_with_unknown_memory() {
+        let b = Arc::new(MemoryBudget::probed(|| None));
+        let held = b.reserve_for(256 * MIB, Share::Thumbnails).unwrap();
+        assert!(b.reserve_for(1, Share::Thumbnails).is_err());
+        drop(held);
+        assert!(b.reserve_for(1, Share::Thumbnails).is_ok());
     }
 
     #[test]

@@ -42,7 +42,11 @@ fn filter(items: Vec<PaletteItem>, query: &str) -> Vec<PaletteItem> {
         if !item.enabled {
             continue;
         }
-        let text = format!("{} {}", item.title, item.group).to_lowercase();
+        let mut text = format!("{} {}", item.title, item.group).to_lowercase();
+        if item.id == "incoming" && !words.is_empty() {
+            text.push(' ');
+            text.push_str(&tr!("Document security audit").to_lowercase());
+        }
         if !words.iter().all(|w| text.contains(w.as_str())) {
             continue;
         }

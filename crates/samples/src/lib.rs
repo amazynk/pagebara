@@ -8,6 +8,7 @@ use std::path::Path;
 use pagebara_annot::{Helvetica, TextFont};
 use pagebara_syntax::{Document, Permissions};
 
+mod covers;
 mod edit;
 mod live;
 mod more;
@@ -839,6 +840,100 @@ fn encode_png(w: u32, h: u32, px: &[u8]) -> Vec<u8> {
     pagebara_png::encode_with(w, h, pagebara_png::ColorType::Rgb, px, &opts).expect("png encode")
 }
 
+// Harmless actions and a text attachment for the sharing and external-link UI tests.
+fn sharing_sample() -> Vec<u8> {
+    let mut pdf = Pdf::default();
+    for obj in [
+        "<</Type/Catalog/Pages 2 0 R/OpenAction 7 0 R/AcroForm<</Fields[6 0 R]>>/Names<</EmbeddedFiles<</Names[(note.txt)8 0 R]>>>>>>",
+        "<</Type/Pages/Count 1/Kids[3 0 R]>>",
+        "<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 500]/Resources<<>>/Annots[4 0 R 5 0 R 6 0 R]>>",
+        "<</Type/Annot/Subtype/Link/Rect[40 390 240 420]/A<</Type/Other/S/URI/URI(HTTPS://Links.Example.org:443/details)>>>>",
+        "<</Type/Annot/Subtype/Link/Rect[40 320 240 350]/A<</S/URI/URI(mailto:reader@example.org)>>>>",
+        "<</Type/Annot/Subtype/Widget/FT/Btn/Ff 65536/T(Details)/Rect[40 250 240 280]/A<</S/URI/URI(https://forms.example.org/details)>>>>",
+        "<</S/URI/URI(https://example.org/on-open)>>",
+        "<</Type/Filespec/F(note.txt)/EF<</F 9 0 R>>>>",
+        "<</Type/EmbeddedFile/Length 4>>stream\nnote\nendstream",
+        "<</Title(Sharing sample)>>",
+    ] {
+        pdf.add(obj.into());
+    }
+    pdf.finish(1, 10)
+}
+
+/// Generated page containing privacy findings and a QR image with a harmless web address.
+pub fn sharing_review_sample() -> Vec<u8> {
+    let mut pdf = Pdf::default();
+    let content = "BT /F1 12 Tf 40 385 Td (https://shown.example.org) Tj ET\n\
+        BT /F1 12 Tf 40 330 Td (Example covered text) Tj ET 0 g 35 319 155 25 re f\n\
+        BT /F1 12 Tf 3 Tr 40 300 Td (Example OCR text) Tj ET\n\
+        /OC /Hidden BDC BT /F1 12 Tf 40 270 Td (Layer text) Tj ET EMC\n\
+        q 125 0 0 125 40 65 cm /Code Do Q";
+    // Packed monochrome QR for https://qr.example.org/fixture, including its quiet zone.
+    let qr = concat!(
+        "00000000000000000000000000000000000000000FE535BF80082932A0800BACD1AE800BA6CC2E80",
+        "0BA1C5AE8008261B20800FEAAABF8000033F80000760E783000152A1EC8006B986AF000D82F31480",
+        "0B274DD380099D1F368002A82DDD800C0D7A2D00012B725D80065D6492000B7E62A20003837CF680",
+        "0638B6FF00000CEB8D800FE1AFAB00082AE288800BA5A2FF000BA9450D000BA80892800828308D00",
+        "0FE6A3B5000000000000000000000000000000000000000000",
+    );
+    for obj in [
+        "<</Type/Catalog/Pages 2 0 R/OCProperties<</OCGs[9 0 R]/D<</OFF[9 0 R]>>>>/AcroForm<</Fields[7 0 R]>>/Names<</EmbeddedFiles<</Names[(example.pdf)11 0 R]>>>>>>".to_owned(),
+        "<</Type/Pages/Count 1/Kids[3 0 R]>>".into(),
+        "<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 500]/Annots[5 0 R 6 0 R 7 0 R]/Contents 4 0 R/Resources<</Font<</F1 8 0 R>>/XObject<</Code 10 0 R>>/Properties<</Hidden 9 0 R>>>>>>".into(),
+        format!("<</Length {}>>stream\n{content}\nendstream",content.len()),
+        "<</Type/Annot/Subtype/Link/Rect[35 374 220 405]/A<</S/URI/URI(https://actual.example.org/)>>>>".into(),
+        "<</Type/Annot/Subtype/Text/Rect[320 295 340 315]/Contents(ExamplePrivateComment)>>".into(),
+        "<</Type/Annot/Subtype/Widget/FT/Tx/T(Example field)/V(ExamplePrivateValue)/Rect[40 210 190 235]>>".into(),
+        "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>".into(),
+        "<</Type/OCG/Name(Example hidden layer)>>".into(),
+        format!("<</Type/XObject/Subtype/Image/Width 37/Height 37/BitsPerComponent 1/ColorSpace/DeviceGray/Decode[1 0]/Filter/ASCIIHexDecode/Length {}>>stream\n{qr}>\nendstream",qr.len()+1),
+        "<</Type/Filespec/F(example.pdf)/EF<</F 12 0 R>>>>".into(),
+        "<</Type/EmbeddedFile/Length 4>>stream\nnote\nendstream".into(),
+        "<</Title(Sharing review sample)>>".into(),
+    ] { pdf.add(obj); }
+    pdf.finish(1, 13)
+}
+
+/// A training document with a harmless script, a covered word and generated attachments.
+fn security_case() -> Vec<u8> {
+    use std::fmt::Write;
+    let mut pdf = Pdf::default();
+    let catalog = pdf.reserve();
+    let tree = pdf.reserve();
+    let page = pdf.reserve();
+    let font = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".into());
+    let lines = "0.10 0.22 0.31 rg BT /F 11 Tf 48 435 Td (INTERNAL REVIEW) Tj 0 -39 Td /F 23 Tf (Vendor handoff) Tj 0 -36 Td /F 12 Tf (Prepared for the records team.) Tj 0 -42 Td (Release reference) Tj 0 -22 Td (SPRING-CEDAR-27) Tj 0 -64 Td (See the attached brief for supporting details.) Tj ET 0.14 g 45 292 151 20 re f";
+    let ops = pdf.stream(lines);
+    let mut names = String::new();
+    for (name, data) in [
+        ("brief.pdf", sharing_review_sample()),
+        (
+            "marker.txt",
+            b"Pagebara synthetic scanner demonstration.\n".to_vec(),
+        ),
+        ("readme.txt", b"Approved for training use.".to_vec()),
+    ] {
+        let mut encoded = String::new();
+        for b in data {
+            write!(encoded, "{b:02x}").unwrap();
+        }
+        encoded.push('>');
+        let stream = pdf.add(format!("<< /Type /EmbeddedFile /Filter /ASCIIHexDecode /Length {} >>stream\n{encoded}\nendstream", encoded.len()));
+        let spec = pdf.add(format!(
+            "<< /Type /Filespec /F ({name}) /EF << /F {stream} 0 R >> >>"
+        ));
+        write!(names, "({name}) {spec} 0 R ").unwrap();
+    }
+    pdf.set(page,format!("<< /Type /Page /Parent {tree} 0 R /MediaBox [0 0 400 500] /Resources << /Font << /F {font} 0 R >> >> /Contents {ops} 0 R >>"));
+    pdf.set(
+        tree,
+        format!("<< /Type /Pages /Count 1 /Kids [{page} 0 R] >>"),
+    );
+    pdf.set(catalog, format!("<< /Type /Catalog /Pages {tree} 0 R /OpenAction << /S /JavaScript /JS (/* training example */) >> /Names << /EmbeddedFiles << /Names [{names}] >> >> >>"));
+    let info = pdf.add("<< /Title (Vendor handoff) >>".into());
+    pdf.finish(catalog, info)
+}
+
 pub fn write_all(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let lease = lease();
@@ -851,6 +946,10 @@ pub fn write_all(dir: &Path) -> std::io::Result<()> {
     restricted.modify = false;
     let mut files: Vec<(&str, Vec<u8>)> = vec![
         ("lease.pdf", lease.clone()),
+        ("sharing.pdf", sharing_sample()),
+        ("sharing-review.pdf", sharing_review_sample()),
+        ("security-case.pdf", security_case()),
+        ("sharing-overlays.pdf", covers::sample()),
         ("report.pdf", report()),
         ("form.pdf", form()),
         (
@@ -883,6 +982,185 @@ pub fn write_all(dir: &Path) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn security_case_separates_attached_pages_and_local_scanner_results() {
+        use pagebara_app_core::sharing::{ScanResult, review, review_with_scanner};
+        let doc = pagebara_syntax::Document::open(super::security_case()).unwrap();
+        let ordinary = review(&doc, || false);
+        assert_eq!(ordinary.structure.security[0].title, "JS action blocked");
+        assert_eq!(
+            ordinary.structure.security[0].detail,
+            "JavaScript action · When this PDF opens"
+        );
+        assert!(!ordinary.malware_requested);
+        assert!(
+            !ordinary
+                .rows
+                .iter()
+                .any(|r| r.category.starts_with("malware_"))
+        );
+        let mut scanner = |bytes: &[u8]| {
+            if bytes.starts_with(b"Pagebara synthetic") {
+                ScanResult::Match("Demo.Marker".into())
+            } else if bytes == b"note" {
+                ScanResult::Skipped("Unavailable".into())
+            } else {
+                ScanResult::NoMatch
+            }
+        };
+        let report = review_with_scanner(&doc, || false, Some(&mut scanner));
+        for cat in ["redaction", "qr_code", "link_label"] {
+            assert!(
+                report
+                    .rows
+                    .iter()
+                    .any(|r| r.attachment.as_deref() == Some("brief.pdf")
+                        && r.page == Some(0)
+                        && r.category == cat
+                        && !r.can_mark),
+                "{cat}"
+            );
+        }
+        assert!(
+            report
+                .rows
+                .iter()
+                .any(|r| r.category == "redaction" && r.attachment.is_none() && r.can_mark)
+        );
+        for (category, file) in [
+            ("malware_match", "marker.txt"),
+            ("malware_no_match", "readme.txt"),
+            ("malware_skipped", "example.pdf"),
+        ] {
+            assert!(
+                report
+                    .rows
+                    .iter()
+                    .any(|r| r.category == category && r.label.contains(file))
+            );
+        }
+        assert!(report.malware_requested && !report.limits.is_empty());
+    }
+
+    #[test]
+    fn sharing_review_locates_findings_without_echoing_private_values() {
+        use pagebara_app_core::sharing::{Choices, clean, review};
+        let source = pagebara_syntax::Document::open(super::sharing_review_sample()).unwrap();
+        let report = review(&source, || false);
+        assert!(
+            report.structure.incomplete.is_none(),
+            "{:?}",
+            report.structure.incomplete
+        );
+        let labels = report
+            .rows
+            .iter()
+            .map(|r| r.label.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        for evidence in [
+            "Page 1 · Comment",
+            "Page 1 · Form field",
+            "layer hidden by default",
+            "Invisible text",
+            "dark rectangle",
+            "shown.example.org",
+            "actual.example.org",
+            "QR code links to qr.example.org",
+            "Filename extension differs",
+        ] {
+            assert!(labels.contains(evidence), "missing {evidence}: {labels}");
+        }
+        assert!(
+            report
+                .rows
+                .iter()
+                .any(|r| r.category == "link_label" && r.page == Some(0))
+        );
+        assert!(
+            report.json().contains("pagebara-sharing-review-v1")
+                && !report.json().contains("ExamplePrivate")
+        );
+        assert!(!labels.contains("ExamplePrivate"));
+        assert_eq!(report.covered_text_page, Some(0));
+        assert_eq!(report.attention_total, 3);
+        for (cat, rect) in [
+            ("redaction", [35., 319., 190., 344.]),
+            ("link_label", [35., 374., 220., 405.]),
+            ("form_field", [40., 210., 190., 235.]),
+            ("comment", [320., 295., 340., 315.]),
+        ] {
+            assert_eq!(
+                report
+                    .rows
+                    .iter()
+                    .find(|r| r.category == cat)
+                    .unwrap()
+                    .bounds,
+                Some(rect)
+            );
+        }
+        let mut rotated = source.clone();
+        pagebara_pages::rotate(&mut rotated, &[0], 1).unwrap();
+        for inspected in [&report, &review(&rotated, || false)] {
+            let [x0, y0, x1, y1] = inspected
+                .rows
+                .iter()
+                .find(|r| r.category == "qr_code")
+                .unwrap()
+                .bounds
+                .unwrap();
+            assert!(
+                x0 >= 40.
+                    && x1 <= 166.
+                    && y0 >= 64.
+                    && y1 <= 191.
+                    && x1 - x0 > 80.
+                    && y1 - y0 > 80.,
+                "{x0} {y0} {x1} {y1}"
+            );
+        }
+        let cleaned = clean(
+            &source,
+            Choices {
+                actions: true,
+                attachments: true,
+                metadata: true,
+            },
+            &[],
+        )
+        .unwrap();
+        let after = review(&cleaned, || false);
+        assert_eq!(after.covered_text_page, Some(0));
+        let mut redacted = cleaned.clone();
+        let area = pagebara_redact::Rect::new(35., 319., 190., 344.);
+        pagebara_redact::apply_marks(
+            &mut redacted,
+            &[(0, pagebara_redact::Mark::rect(area))],
+            &pagebara_redact::ApplyOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(review(&redacted, || false).covered_text_page, None);
+        assert!(
+            after
+                .rows
+                .iter()
+                .any(|r| r.label.contains("qr.example.org"))
+        );
+        assert!(
+            !after
+                .rows
+                .iter()
+                .any(|r| r.label.contains("actual.example.org") || r.label.contains("example.pdf"))
+        );
+        assert!(
+            after
+                .rows
+                .iter()
+                .any(|r| r.category == "form_field" && r.page == Some(0))
+        );
+    }
+
     use super::*;
 
     #[test]

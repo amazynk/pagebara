@@ -20,7 +20,7 @@ pub fn app_page(app: &str) -> Option<&'static str> {
 }
 
 pub fn open(url: &str) {
-    if url.is_empty() {
+    if url.is_empty() || crate::script::record_external("open", url) {
         return;
     }
     if let Err(e) = ::open::that_detached(url) {

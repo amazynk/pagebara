@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 
+use pagebara_render::background;
 use pagebara_syntax::Document;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -71,6 +72,9 @@ pub struct IndexedFile {
     pub pages: Vec<String>,
     /// Why the text could not be read (a password, a damaged file).
     pub error: Option<String>,
+    /// A background limit stopped this index. Any text already read can be searched.
+    #[serde(default)]
+    pub incomplete: bool,
 }
 
 /// The indexed files. Each file's entry is shared, so a copy of the index to update in the
@@ -147,7 +151,11 @@ impl Index {
             {
                 stats.unchanged += 1;
             } else {
-                let mut f = read(path);
+                let mut f = read(path, cancel);
+                if cancel.load(Ordering::Relaxed) {
+                    stats.cancelled = true;
+                    break;
+                }
                 f.size = size;
                 f.mtime = mtime;
                 self.files.insert(path.clone(), Arc::new(f));
@@ -256,15 +264,23 @@ fn stamp(path: &Path) -> Option<(u64, u128)> {
 }
 
 /// Reads a file's title and page text.
-fn read(path: &Path) -> IndexedFile {
+fn read(path: &Path, cancel: &AtomicBool) -> IndexedFile {
+    let _budget = background::enter();
     let name = crate::session::file_name(Some(path)).unwrap_or_default();
     let fail = |e: String| IndexedFile {
         title: name.clone(),
         error: Some(e),
         ..IndexedFile::default()
     };
-    let bytes = match std::fs::read(path) {
+    let bytes = match background::read_file(path) {
         Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::FileTooLarge => {
+            return IndexedFile {
+                title: name,
+                incomplete: true,
+                ..IndexedFile::default()
+            };
+        }
         Err(e) => return fail(e.to_string()),
     };
     let doc = match Document::open(bytes) {
@@ -274,23 +290,14 @@ fn read(path: &Path) -> IndexedFile {
         }
         Err(e) => return fail(e.to_string()),
     };
-    let s = crate::session::Session::new(Some(path.to_owned()), doc);
-    let pages = (0..s.page_count())
-        .map(|i| {
-            let mut t = s.text.page(i).text.clone();
-            if t.len() > MAX_PAGE_TEXT {
-                let mut end = MAX_PAGE_TEXT;
-                while !t.is_char_boundary(end) {
-                    end -= 1;
-                }
-                t.truncate(end);
-            }
-            t
-        })
-        .collect();
+    let (pages, partial) =
+        background::index_text(&doc, background::MAX_INDEX_TEXT, MAX_PAGE_TEXT, || {
+            cancel.load(Ordering::Relaxed)
+        });
     IndexedFile {
-        title: s.title(),
+        title: name,
         pages,
+        incomplete: partial,
         ..IndexedFile::default()
     }
 }
@@ -544,7 +551,11 @@ pub struct Thumbnail {
 /// one. `None` for a file that cannot be read (damaged, or needing a password).
 pub fn thumbnail(path: &Path, size: u32, cache: Option<&Path>) -> Option<Thumbnail> {
     use sha2::{Digest, Sha256};
+    let _budget = background::enter();
     let (len, mtime) = stamp(path)?;
+    if len > background::MAX_FILE || !(1..=8192).contains(&size) {
+        return None;
+    }
     let key = cache.map(|dir| {
         let mut h = Sha256::new();
         h.update(path.as_os_str().as_encoded_bytes());
@@ -567,8 +578,8 @@ pub fn thumbnail(path: &Path, size: u32, cache: Option<&Path>) -> Option<Thumbna
             });
         }
     }
-    let doc = Document::open(std::fs::read(path).ok()?).ok()?;
-    let r = pagebara_render::Renderer::new(doc);
+    let doc = Document::open(background::read_file(path).ok()?).ok()?;
+    let r = pagebara_render::Renderer::for_background(doc);
     let (w, h) = r.page_size(0)?;
     let scale = size as f32 / w.max(h).max(1.0);
     let (pw, ph) = (
@@ -677,6 +688,30 @@ mod tests {
         cancel.store(true, Ordering::Relaxed);
         let st = Index::default().update(&files, &cancel, |_, _, _| {});
         assert!(st.cancelled);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn index_and_thumbnails_skip_oversized_files_and_continue() {
+        let dir = temp("background-limits");
+        let large = dir.join("large.pdf");
+        std::fs::File::create(&large)
+            .unwrap()
+            .set_len(background::MAX_FILE + 1)
+            .unwrap();
+        let small = dir.join("small.pdf");
+        std::fs::write(&small, crate::test_pdf::text(&["still searchable"])).unwrap();
+        let mut index = Index::default();
+        index.update(
+            &[large.clone(), small.clone()],
+            &AtomicBool::new(false),
+            |_, _, _| {},
+        );
+        assert!(index.files[&large].incomplete);
+        assert!(index.files[&large].error.is_none());
+        assert!(index.files[&small].pages[0].contains("still searchable"));
+        assert!(thumbnail(&large, 64, None).is_none());
+        assert!(thumbnail(&small, 64, None).is_some());
         std::fs::remove_dir_all(dir).unwrap();
     }
 

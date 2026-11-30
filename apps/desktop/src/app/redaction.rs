@@ -338,9 +338,20 @@ impl App {
         }
         let g = t.session.geoms[page];
         let r = g.rect_to_pdf([from.0.min(to.0), from.1.min(to.1), w, h]);
+        self.mark_pdf_area(s, ui, page, r);
+    }
+
+    pub(super) fn mark_pdf_area(
+        self: &Rc<Self>,
+        s: &mut State,
+        ui: &AppWindow,
+        page: usize,
+        r: [f64; 4],
+    ) -> bool {
         let m = self.styled(ui, core::mark_rect(r));
-        self.add_marks(s, ui, vec![(page, m)]);
+        let added = self.add_marks(s, ui, vec![(page, m)]).is_some();
         self.overlay_changed(s, ui);
+        added
     }
 
     fn redact_find(self: &Rc<Self>, s: &mut State, ui: &AppWindow) {

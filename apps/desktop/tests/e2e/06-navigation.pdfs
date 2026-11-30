@@ -27,6 +27,7 @@ assert page == 1
 # The web link asks first.
 click annot 1 2 400
 assert dialog == openlink
+assert dialog.title == example.org
 assert dialog.text == https://example.org/renting-guide
 screenshot 06-link.png
 click "Cancel" 300

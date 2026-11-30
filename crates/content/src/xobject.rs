@@ -60,10 +60,13 @@ impl Builder<'_, '_> {
         if self.forms.len() >= self.it.options.max_form_depth
             || r.is_some_and(|r| self.forms.contains(&r))
         {
+            self.skip_stream();
             return;
         }
         let doc = self.doc;
-        let Ok(data) = doc.decode(s) else { return };
+        let Some(data) = self.decode_content(s) else {
+            return;
+        };
         let d = &s.dict;
         let height = self.enter();
         if let Some(m) = d
@@ -123,7 +126,7 @@ impl Builder<'_, '_> {
             self.forms.push(ObjRef::new(0, u16::MAX));
         }
         let base = self.gs.ctm;
-        self.run(&data.data, res, base);
+        self.run(&data, res, base);
         self.forms.pop();
         if group.is_some() || masked {
             self.list.cmds.push(Cmd::EndGroup);

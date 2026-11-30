@@ -184,7 +184,9 @@ fn run(
     });
     // Read the files while the window is made (most of that is loading the system fonts).
     let paths: Vec<_> = files.iter().map(|f| f.path.clone()).collect();
-    let preopen = app::PreOpen::start(&paths);
+    let profile = profile::Profile::new(args.profile.clone());
+    let settings = profile.settings();
+    let preopen = app::PreOpen::start(&paths, settings.system.scan_pdfs_on_open);
     // Each file carries its own start page.
     if !files.is_empty() {
         args.page = None;
@@ -198,7 +200,7 @@ fn run(
         log::warn!("app ID: {e}");
     }
     startup::mark("window created");
-    let app = app::App::start(&ui, args, preopen, files);
+    let app = app::App::start(&ui, args, preopen, files, profile, settings);
     if let Some(server) = server {
         app.listen(server);
     }

@@ -109,9 +109,17 @@ pub fn decode(
     raw: &[u8],
     dict: &Dict,
     resolve: &dyn Fn(&Object) -> Object,
+    max_bytes: Option<usize>,
 ) -> Result<DecodedStream> {
     let (filters, image) = chain(dict, resolve)?;
-    let d = pagebara_filters::decode(raw, &filters, Limits::default())?;
+    let mut limits = Limits::default();
+    if let Some(max) = max_bytes {
+        if filters.is_empty() && raw.len() > max {
+            return Err(pagebara_filters::Error::TooLarge(max).into());
+        }
+        limits.max_output = limits.max_output.min(max);
+    }
+    let d = pagebara_filters::decode(raw, &filters, limits)?;
     Ok(DecodedStream {
         data: d.data,
         image,
@@ -121,10 +129,10 @@ pub fn decode(
 
 /// Decodes a stream whose filter parameters are all direct (xref and object streams of the
 /// file structure itself).
-pub fn decode_direct(src: &[u8], s: &Stream) -> Result<Vec<u8>> {
+pub fn decode_direct(src: &[u8], s: &Stream) -> Result<DecodedStream> {
     let raw = match &s.data {
         StreamData::Source(r) => &src[r.clone()],
         StreamData::Owned(b) => b,
     };
-    Ok(decode(raw, &s.dict, &Object::clone)?.data)
+    decode(raw, &s.dict, &Object::clone, None)
 }

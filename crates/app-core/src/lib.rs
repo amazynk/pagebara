@@ -26,6 +26,7 @@ pub mod reflow;
 pub mod script;
 pub mod session;
 pub mod settings;
+pub mod sharing;
 pub mod signing;
 pub mod speech;
 pub mod spell;
@@ -38,6 +39,7 @@ pub mod tiles;
 pub mod utterances;
 pub mod view;
 pub mod vim;
+pub mod web_link;
 
 #[cfg(test)]
 mod test_pdf;

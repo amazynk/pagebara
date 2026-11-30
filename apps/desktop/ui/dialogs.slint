@@ -691,7 +691,7 @@ component LinkDialog inherits Dialog {
     title: @tr("Open link");
     card-width: 460px;
     Heading {
-        text: @tr("Open this link?");
+        text: @tr("Open {}?", AppState.dialog-title);
     }
     Body {
         text: @tr("It opens in your web browser:");
@@ -717,7 +717,7 @@ component LinkDialog inherits Dialog {
                 AppState.dialog-action("cancel", "");
             }
         }
-        Button {
+        open-button := Button {
             text: @tr("Open link");
             primary: true;
             clicked => {

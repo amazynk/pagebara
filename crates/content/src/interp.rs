@@ -48,6 +48,7 @@ pub struct Interpreter<'d> {
     pub(crate) oc: OptionalContent,
     pub(crate) programs: Option<Arc<ProgramLoader>>,
     pub options: Options,
+    max_content_bytes: Option<usize>,
 }
 
 impl std::fmt::Debug for Interpreter<'_> {
@@ -70,6 +71,7 @@ impl<'d> Interpreter<'d> {
             oc: OptionalContent::new(doc),
             programs: Some(crate::font::embedded_programs()),
             options: Options::default(),
+            max_content_bytes: None,
         }
     }
 
@@ -93,26 +95,62 @@ impl<'d> Interpreter<'d> {
         self
     }
 
+    /// Limits decoded drawing instructions and operators per display list, including nested forms.
+    pub fn with_content_limits(mut self, bytes: usize, operators: u64) -> Self {
+        self.max_content_bytes = Some(bytes);
+        self.options.max_operators = operators;
+        self
+    }
+
     /// A page's `/Contents` in default user space, given its (inherited) resources.
     pub fn page(&mut self, page: &Dict, resources: &Dict) -> DisplayList {
-        let data = page_contents(self.doc, page);
-        self.content(&data, resources, Matrix::IDENTITY)
+        self.try_page(page, resources).unwrap_or_default()
+    }
+
+    /// Returns no list when the page cannot be read within the configured limits.
+    pub fn try_page(&mut self, page: &Dict, resources: &Dict) -> Option<DisplayList> {
+        let data = collect_contents(self.doc, page, self.max_content_bytes)?;
+        self.try_content(&data, resources, Matrix::IDENTITY)
     }
 
     /// Any content stream's decoded bytes, starting from `ctm`.
     pub fn content(&mut self, src: &[u8], resources: &Dict, ctm: Matrix) -> DisplayList {
+        self.try_content(src, resources, ctm).unwrap_or_default()
+    }
+
+    fn try_content(&mut self, src: &[u8], resources: &Dict, ctm: Matrix) -> Option<DisplayList> {
         let mut b = Builder::new(self, ctm);
+        if let Some(remaining) = &mut b.remaining_bytes {
+            *remaining = remaining.checked_sub(src.len())?;
+        }
         b.run(src, resources, ctm);
-        b.finish()
+        b.finish_checked()
     }
 
     /// A form XObject on its own (annotation appearances, soft mask groups, tiling pattern
     /// cells): its matrix, bounding box clip and group apply. `resources` is used when the
     /// form has none.
     pub fn form(&mut self, form: &Stream, resources: &Dict, ctm: Matrix) -> DisplayList {
+        self.try_form(form, resources, ctm).unwrap_or_default()
+    }
+
+    pub fn try_form(
+        &mut self,
+        form: &Stream,
+        resources: &Dict,
+        ctm: Matrix,
+    ) -> Option<DisplayList> {
         let mut b = Builder::new(self, ctm);
         b.form(None, form, resources);
-        b.finish()
+        b.finish_checked()
+    }
+
+    /// Drawing instructions in a tiling pattern or Type 3 glyph, including forms it invokes.
+    pub fn stream_content(&mut self, stream: &Stream, resources: &Dict) -> Option<DisplayList> {
+        let mut b = Builder::new(self, Matrix::IDENTITY);
+        let data = b.decode_content(stream)?;
+        b.run(&data, resources, Matrix::IDENTITY);
+        b.finish_checked()
     }
 
     /// The glyph description of a code of a Type 3 font in glyph space, with its `d0`/`d1`
@@ -123,34 +161,58 @@ impl<'d> Interpreter<'d> {
         let procs = doc.get_in(&font.dict, b"CharProcs");
         let proc = doc.resolve(procs.as_dict()?.get(name)?);
         let stream = proc.as_stream()?;
-        let data = doc.decode(stream).ok()?.data;
         let res = doc.get_in(&font.dict, b"Resources");
         let res = res.as_dict().unwrap_or(resources);
-        Some(self.content(&data, res, Matrix::IDENTITY))
+        self.stream_content(stream, res)
     }
 }
 
 /// The decoded `/Contents` of a page, streams joined with white space.
 pub fn page_contents(doc: &Document, page: &Dict) -> Vec<u8> {
-    let contents = doc.get_in(page, b"Contents");
+    collect_contents(doc, page, None).unwrap_or_default()
+}
+
+fn collect_contents(doc: &Document, page: &Dict, limit: Option<usize>) -> Option<Vec<u8>> {
+    let Some(raw) = page.get(b"Contents").filter(|o| !matches!(o, Object::Null)) else {
+        return Some(Vec::new());
+    };
+    let contents = doc.resolve(raw);
     let mut out = Vec::new();
     let mut add = |o: &Object| {
-        if let Some(s) = doc.resolve(o).as_stream()
-            && let Ok(d) = doc.decode(s)
-        {
-            if out.is_empty() {
-                out = d.data;
-            } else {
-                out.push(b'\n');
-                out.extend_from_slice(&d.data);
-            }
+        let resolved = doc.resolve(o);
+        let Some(s) = resolved.as_stream() else {
+            return limit.is_none().then_some(());
+        };
+        let separator = usize::from(!out.is_empty());
+        let available = match limit {
+            Some(max) => Some(max.checked_sub(out.len() + separator)?),
+            None => None,
+        };
+        let Some(data) = decode_content(doc, s, available) else {
+            return limit.is_none().then_some(());
+        };
+        if out.is_empty() {
+            out = data;
+        } else {
+            out.push(b'\n');
+            out.extend_from_slice(&data);
         }
+        Some(())
     };
     match &*contents {
-        Object::Array(a) => a.iter().for_each(&mut add),
-        o => add(o),
+        Object::Array(a) if limit.is_some() && a.len() > 4096 => return None,
+        Object::Array(a) => a.iter().try_for_each(&mut add)?,
+        o => add(o)?,
     }
-    out
+    Some(out)
+}
+
+fn decode_content(doc: &Document, s: &Stream, remaining: Option<usize>) -> Option<Vec<u8>> {
+    if let Some(limit) = remaining {
+        let data = doc.decode_bounded(s, limit).ok()?;
+        return (!data.damaged && data.image.is_none()).then_some(data.data);
+    }
+    Some(doc.decode(s).ok()?.data)
 }
 
 /// Per content stream: its resources, default space and name caches.
@@ -186,6 +248,8 @@ pub(crate) struct Builder<'i, 'd> {
     /// After `d1`: colour operators are ignored.
     pub uncolored: bool,
     ops: u64,
+    remaining_bytes: Option<usize>,
+    incomplete: bool,
     pub font_ids: HashMap<ObjRef, Id>,
     pub space_ids: HashMap<ObjRef, ColorSpace>,
     pub buf: Vec<u8>,
@@ -195,6 +259,8 @@ impl<'i, 'd> Builder<'i, 'd> {
     fn new(it: &'i mut Interpreter<'d>, ctm: Matrix) -> Self {
         let doc = it.doc;
         Builder {
+            remaining_bytes: it.max_content_bytes,
+            incomplete: false,
             it,
             doc,
             list: DisplayList::default(),
@@ -219,6 +285,30 @@ impl<'i, 'd> Builder<'i, 'd> {
             space_ids: HashMap::new(),
             buf: Vec::new(),
         }
+    }
+
+    pub(crate) fn skip_stream(&mut self) {
+        self.incomplete = self.remaining_bytes.is_some();
+    }
+
+    pub(crate) fn decode_content(&mut self, s: &Stream) -> Option<Vec<u8>> {
+        let Some(data) = decode_content(self.doc, s, self.remaining_bytes) else {
+            self.skip_stream();
+            return None;
+        };
+        if let Some(remaining) = &mut self.remaining_bytes {
+            *remaining -= data.len();
+        }
+        Some(data)
+    }
+
+    fn finish_checked(self) -> Option<DisplayList> {
+        if self.incomplete
+            || (self.remaining_bytes.is_some() && self.ops > self.it.options.max_operators)
+        {
+            return None;
+        }
+        Some(self.finish())
     }
 
     fn finish(mut self) -> DisplayList {
@@ -249,7 +339,9 @@ impl<'i, 'd> Builder<'i, 'd> {
         };
         let mut p = ContentParser::new(src);
         let max = self.it.options.max_operators;
-        while let Some(i) = p.next() {
+        while !self.incomplete
+            && let Some(i) = p.next()
+        {
             self.ops += 1;
             if self.ops > max {
                 break;

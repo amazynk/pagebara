@@ -31,6 +31,7 @@ struct Table {
     trailer: Dict,
     kind: Kind,
     startxref: usize,
+    previous_revision: Option<bool>,
 }
 
 /// The largest object number (ISO 32000-2 Annex C); objects above it are ignored, as
@@ -57,6 +58,7 @@ impl From<Xref> for Table {
             trailer: x.trailer,
             kind: x.kind,
             startxref: x.startxref,
+            previous_revision: x.previous_revision,
         }
     }
 }
@@ -395,6 +397,15 @@ impl Document {
         self.base.table.kind == Kind::Repaired || self.base.repaired.get().is_some()
     }
 
+    /// Whether the source has an earlier revision, when its cross-reference chain was readable.
+    pub fn has_previous_revision(&self) -> Option<bool> {
+        if self.was_repaired() {
+            None
+        } else {
+            self.base.table.previous_revision
+        }
+    }
+
     pub fn is_encrypted(&self) -> bool {
         self.base.table.trailer.contains(b"Encrypt")
     }
@@ -451,7 +462,17 @@ impl Document {
     /// A stream's data through its byte filters; an image codec ending the chain is reported
     /// rather than applied.
     pub fn decode(&self, s: &Stream) -> Result<DecodedStream> {
-        stream::decode(self.raw(s), &s.dict, &|o| (*self.resolve(o)).clone())
+        stream::decode(self.raw(s), &s.dict, &|o| (*self.resolve(o)).clone(), None)
+    }
+
+    /// Decodes a stream within the caller's remaining output budget.
+    pub fn decode_bounded(&self, s: &Stream, max_bytes: usize) -> Result<DecodedStream> {
+        stream::decode(
+            self.raw(s),
+            &s.dict,
+            &|o| (*self.resolve(o)).clone(),
+            Some(max_bytes),
+        )
     }
 
     /// Scans the file for objects its own table leaves out, as looking up a missing object
@@ -761,7 +782,7 @@ impl Base {
                 .map_or(Object::Null, |o| (*o).clone()),
             o => o.clone(),
         };
-        let data = stream::decode(raw, &s.dict, &resolve).ok()?.data;
+        let data = stream::decode(raw, &s.dict, &resolve, None).ok()?.data;
         let stm = ObjStm::new(data, &s.dict).map(Arc::new);
         slot.objstm.get_or_init(|| stm).clone()
     }

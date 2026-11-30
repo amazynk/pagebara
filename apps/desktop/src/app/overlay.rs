@@ -351,6 +351,11 @@ pub fn rebuild(s: &mut State, ui: &AppWindow) {
     let gesture = s.gesture.clone();
     let backend = s.backend.clone();
     let forms = s.forms.clone();
+    let highlight = if s.dialog.sharing.belongs_to(s) {
+        s.dialog.sharing.highlight
+    } else {
+        None
+    };
     let reading = &s.read_aloud;
     let Some(tab) = s.tabs.get_mut(s.active) else {
         return;
@@ -452,6 +457,17 @@ pub fn rebuild(s: &mut State, ui: &AppWindow) {
                     ..at(&pl, r)
                 });
             }
+        }
+        if let Some((page, rect)) = highlight
+            && page == i
+        {
+            let [x, y, w, h] = g.rect_to_view(rect);
+            out.push(OverlayItem {
+                kind: 1,
+                stroke: ACCENT,
+                width: 2.0,
+                ..at(&pl, [x - 2.0, y - 2.0, w + 4.0, h + 4.0])
+            });
         }
         match &gesture {
             Gesture::Ink { page, points } if *page == i => {

@@ -7,6 +7,7 @@ import { SigningState, SignatureBanner, SignCertDialog, CreateIdDialog, TrustDia
 import { RedactState, RedactApplyDialog, RedactReportDialog } from "redaction.slint";
 import { OcrState, OcrBanner, OcrDialog } from "ocr.slint";
 import { SpellState } from "spell-menu.slint";
+import { IncomingDialog, SharingDialog } from "sharing.slint";
 import { OptimizeDialog } from "optimize.slint";
 import { PdfaDialog, AccessDialog } from "conformance.slint";
 
@@ -79,6 +80,14 @@ export component ExtraDialogs inherits Rectangle {
         height: root.height;
     }
     if AppState.dialog == DialogKind.ocr: OcrDialog {
+        width: root.width;
+        height: root.height;
+    }
+    if AppState.dialog == DialogKind.incoming: IncomingDialog {
+        width: root.width;
+        height: root.height;
+    }
+    if AppState.dialog == DialogKind.sharing: SharingDialog {
         width: root.width;
         height: root.height;
     }

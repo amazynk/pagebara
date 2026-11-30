@@ -9,6 +9,7 @@ mod document;
 pub mod edit;
 pub use edit::script::edit_handle;
 mod forms;
+mod incoming;
 mod input;
 pub use input::Pointer;
 pub mod conformance;
@@ -33,6 +34,7 @@ pub mod read_aloud;
 mod reading;
 pub mod redaction;
 mod search;
+mod sharing;
 mod sign;
 pub mod signing;
 pub mod spell;
@@ -170,6 +172,7 @@ pub struct Tab {
     /// Identifies the tab across reordering, for work finishing later (saves).
     pub uid: u64,
     workspace: TabWorkspace,
+    security: incoming::TabSecurity,
     pub session: Session,
     pub view: ViewBridge,
     pub thumbs: Rc<VecModel<Thumb>>,
@@ -286,7 +289,7 @@ pub struct State {
     pub recent: RecentFiles,
     pub tabs: Vec<Tab>,
     pub active: usize,
-    pub pending: Option<PendingUnlock>,
+    pending: Option<(PendingUnlock, incoming::TabSecurity)>,
     pub view_size: (f64, f64),
     /// The pages whose thumbnails the sidebar shows; a tab shown later starts with these.
     pub thumbs_on_screen: std::ops::Range<usize>,
@@ -366,10 +369,10 @@ impl App {
         args: Args,
         files: PreOpen,
         open_at: Vec<pagebara_os::OpenFile>,
+        profile: Profile,
+        settings: Settings,
     ) -> Rc<App> {
-        let profile = Profile::new(args.profile.clone());
         live::configure(profile.models_dir.clone());
-        let settings = profile.settings();
         let spell = spell::Spell::new(profile.dir.clone());
         let app = Rc::new(App {
             ui: ui.as_weak(),
@@ -1227,18 +1230,44 @@ impl App {
                 });
                 return;
             }
+            let scan = s.settings.system.scan_pdfs_on_open;
             pagebara_thread::spawn("io-open", move || {
-                let result = session::open_file(&path);
-                post(move |app| app.opened(Some(path), result));
+                let result = incoming::open_file(&path, scan);
+                post(move |app| app.open_checked(Some(path), result));
             });
         });
     }
 
     pub fn opened(self: &Rc<Self>, path: Option<PathBuf>, result: Result<Opened, OpenError>) {
+        self.open_checked(
+            path,
+            result.map(|opened| incoming::Checked::Opened(opened, Default::default())),
+        );
+    }
+
+    fn open_checked(
+        self: &Rc<Self>,
+        path: Option<PathBuf>,
+        result: Result<incoming::Checked, OpenError>,
+    ) {
         self.act(move |app, s, ui| {
             ui.global::<AppState>().set_busy(false);
             match result {
-                Ok(opened) => {
+                Ok(incoming::Checked::Blocked(signature)) => {
+                    app.clear_message(s, ui);
+                    let name = path
+                        .as_deref()
+                        .and_then(Path::file_name)
+                        .unwrap_or_default()
+                        .to_string_lossy();
+                    let message = tr!(
+                        "Pagebara didn’t open “{0}”. ClamAV found the malware signature “{1}”.",
+                        name,
+                        signature
+                    );
+                    app.show_message(s, ui, &tr!("PDF blocked by malware scan"), &message);
+                }
+                Ok(incoming::Checked::Opened(opened, security)) => {
                     if let Some(p) = &path {
                         s.recent.add(p);
                         show_recent(s, ui);
@@ -1246,8 +1275,8 @@ impl App {
                     }
                     app.clear_message(s, ui);
                     match opened {
-                        Opened::Ready(session) => app.add_tab(s, ui, *session),
-                        Opened::Locked(pending) => app.ask_password(s, ui, pending),
+                        Opened::Ready(session) => app.add_tab(s, ui, *session, security),
+                        Opened::Locked(pending) => app.ask_password(s, ui, pending, security),
                     }
                 }
                 Err(e) => {
@@ -1269,37 +1298,45 @@ impl App {
         });
     }
 
-    fn ask_password(self: &Rc<Self>, s: &mut State, ui: &AppWindow, pending: PendingUnlock) {
+    fn ask_password(
+        self: &Rc<Self>,
+        s: &mut State,
+        ui: &AppWindow,
+        pending: PendingUnlock,
+        security: incoming::TabSecurity,
+    ) {
         let st = ui.global::<AppState>();
         let title = pending.title();
         st.set_password_file(title.clone().into());
         st.set_password_error(false);
         st.set_unlocking(false);
         st.set_password_visible(true);
-        s.pending = Some(pending);
+        s.pending = Some((pending, security));
         if let Some(pw) = s.startup.password.take() {
             self.unlock(s, ui, pw);
         }
     }
 
     fn unlock(self: &Rc<Self>, s: &mut State, ui: &AppWindow, password: String) {
-        let Some(pending) = s.pending.take() else {
+        let Some((pending, mut security)) = s.pending.take() else {
             return;
         };
         ui.global::<AppState>().set_unlocking(true);
         pagebara_thread::spawn("io-unlock", move || {
-            let result = pending.unlock(&password);
+            let result = pending
+                .unlock(&password)
+                .inspect(|session| security.inspect(session));
             post_act(move |app, s, ui| {
                 let st = ui.global::<AppState>();
                 st.set_unlocking(false);
                 match result {
                     Ok(session) => {
                         st.set_password_visible(false);
-                        app.add_tab(s, ui, session);
+                        app.add_tab(s, ui, session, security);
                     }
                     Err(pending) => {
                         st.set_password_error(true);
-                        s.pending = Some(pending);
+                        s.pending = Some((pending, security));
                     }
                 }
             });
@@ -1317,7 +1354,13 @@ impl App {
         view
     }
 
-    fn add_tab(self: &Rc<Self>, s: &mut State, ui: &AppWindow, session: Session) {
+    fn add_tab(
+        self: &Rc<Self>,
+        s: &mut State,
+        ui: &AppWindow,
+        session: Session,
+        security: incoming::TabSecurity,
+    ) {
         crate::startup::mark("document read");
         let mut view = self.new_view(s, ui, &session);
         crate::startup::mark("view made");
@@ -1331,6 +1374,7 @@ impl App {
         let tab = Tab {
             uid: s.next_uid,
             workspace: TabWorkspace::default(),
+            security,
             thumbs: Rc::new(VecModel::from(thumb_rows(&session))),
             thumbs_shown: 0..0,
             outline: Rc::new(VecModel::from(outline_rows(&session))),
@@ -1459,6 +1503,9 @@ impl App {
     }
 
     fn leave_tab(self: &Rc<Self>, s: &mut State, ui: &AppWindow) {
+        if ui.global::<AppState>().get_dialog() == DialogKind::Incoming {
+            ui.global::<AppState>().set_dialog(DialogKind::None);
+        }
         if let Some(t) = s.tab() {
             t.workspace = TabWorkspace::capture(ui);
             self.finish_editors(s, ui);
@@ -1492,6 +1539,12 @@ impl App {
     /// Shows the active tab (or the welcome screen) in every part of the window.
     pub fn show_active(self: &Rc<Self>, s: &mut State, ui: &AppWindow) {
         let st = ui.global::<AppState>();
+        if !s.dialog.sharing.same_tab(s) {
+            s.dialog.sharing.leave_page(ui);
+        }
+        if st.get_dialog() == DialogKind::Sharing && !s.dialog.sharing.belongs_to(s) {
+            st.set_dialog(DialogKind::None);
+        }
         let vs = ui.global::<crate::ViewState>();
         match s.tabs.get_mut(s.active) {
             Some(t) => {
@@ -1563,6 +1616,7 @@ impl App {
 
     /// Titles, tabs, undo state and side lists after the document or the tab changed.
     pub fn doc_changed(self: &Rc<Self>, s: &mut State, ui: &AppWindow) {
+        sharing::sync_security(s, ui);
         edit::sync(s, ui);
         let st = ui.global::<AppState>();
         Self::show_tabs(s, ui);
@@ -1692,6 +1746,17 @@ impl App {
 
     /// Goes to page `i` (at point `v` from its top, if given), remembering where we were.
     pub fn jump(self: &Rc<Self>, s: &mut State, ui: &AppWindow, i: usize, v: Option<f64>) {
+        self.jump_to_point(s, ui, i, v, None);
+    }
+
+    fn jump_to_point(
+        self: &Rc<Self>,
+        s: &mut State,
+        ui: &AppWindow,
+        i: usize,
+        v: Option<f64>,
+        u: Option<f64>,
+    ) {
         let Some(t) = s.tab() else { return };
         if i >= t.session.page_count() {
             return;
@@ -1699,7 +1764,7 @@ impl App {
         reading::settle(t);
         t.push_nav();
         match v {
-            Some(v) => t.view.glide_to(i, v, 24.0),
+            Some(v) => t.view.glide_to_point(i, u, v, 24.0),
             None => t.view.glide_to_page(i),
         }
         reading::follow(t, ui, i);

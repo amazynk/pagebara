@@ -550,10 +550,8 @@ impl App {
                 ),
             },
             ButtonAction::None => self.message(s, &tr!("This button does nothing.")),
-            ButtonAction::Other => self.message(
-                s,
-                &tr!("This button runs a script, which Pagebara does not run."),
-            ),
+            ButtonAction::JavaScript => self.message(s, &tr!("JS action blocked")),
+            ButtonAction::Other => self.message(s, &tr!("Button action blocked")),
         }
     }
 

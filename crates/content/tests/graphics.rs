@@ -431,3 +431,57 @@ fn garbage_never_panics() {
         );
     }
 }
+
+#[test]
+fn bounded_page_skips_the_whole_page_when_a_limit_is_reached() {
+    let doc = common::page_doc("q Q", "<<>>", &[], "");
+    let (mut page, resources) = common::page_and_resources(&doc);
+    let check = |p: &pagebara_syntax::Dict, bytes, ops| {
+        Interpreter::new(&doc)
+            .with_content_limits(bytes, ops)
+            .try_page(p, &resources)
+    };
+    assert!(check(&page, 3, 1).is_none());
+    assert!(check(&page, 3, 2).is_some());
+    let single = page.get(b"Contents").unwrap().clone();
+    page.set(b"Contents", vec![single.clone(), single]);
+    assert!(check(&page, 6, 4).is_none());
+    assert!(check(&page, 7, 4).is_some());
+    page.set(b"Contents", vec![Object::Int(1)]);
+    assert!(check(&page, 7, 4).is_none());
+    page.remove(b"Contents");
+    assert!(check(&page, 0, 0).is_some());
+}
+
+#[test]
+fn nested_forms_share_the_drawing_budget() {
+    let form = "/Subtype/Form/BBox[0 0 1 1]";
+    let leaf = "0 0 1 1 re f";
+    let outer = "/Leaf Do /Leaf Do";
+    let doc = page_doc(
+        "/Fm Do",
+        "<</XObject<</Fm 5 0 R/Leaf 6 0 R>>>>",
+        &[stream(form, outer), stream(form, leaf)],
+        "",
+    );
+    let (page, res) = page_and_resources(&doc);
+    let bytes = outer.len() + 2 * leaf.len();
+    let list = |limit, ops| Interpreter::new(&doc).with_content_limits(limit, ops);
+    assert!(list(6 + bytes, 7).try_page(&page, &res).is_some());
+    assert!(list(5 + bytes, 7).try_page(&page, &res).is_none());
+    assert!(list(6 + bytes, 6).try_page(&page, &res).is_none());
+    let obj = doc.get(ObjRef::new(5, 0)).unwrap();
+    let form = obj.as_stream().unwrap();
+    assert!(
+        list(bytes, 6)
+            .try_form(form, &res, Matrix::IDENTITY)
+            .is_some()
+    );
+    assert!(
+        list(bytes - 1, 6)
+            .try_form(form, &res, Matrix::IDENTITY)
+            .is_none()
+    );
+    assert!(list(bytes, 6).stream_content(form, &res).is_some());
+    assert!(list(bytes - 1, 6).stream_content(form, &res).is_none());
+}

@@ -41,6 +41,27 @@ Read, search, annotate, fill in, sign, redact and reorganise PDF files. Your doc
 on your device. The website, [amazynk.com/pagebara](https://amazynk.com/pagebara/), shows the
 app and has a small demo that runs in the browser.
 
+## Check a PDF before opening or sharing it
+
+**Opening a PDF you received.** Pagebara checks actions, links and attachment names as you
+open the file. If a PDF asks to run JavaScript on open, the warning says **JS action blocked**.
+Choose **Review security** to see what triggered it. The shield beside Save reopens the
+report. Password-protected PDFs are checked after you unlock them.
+
+**Sending a PDF.** Choose **Inspect before sharing** beside Save to find comments, filled
+form fields, hidden text and links or QR codes that point somewhere unexpected. Select a
+finding to see it on the page. If covered text is still readable, mark it for redaction,
+apply the mark and verify the result. You can also save a separate copy with selected
+metadata, scripts, web links or attachments removed. Pagebara checks the copy before export.
+The JSON report lists findings and any checks it skipped.
+
+**Optional malware scan.** If you run ClamAV on your device, choose **Scan this PDF** or
+**Scan attachments for malware**. Turn on **Scan PDFs with local ClamAV before opening**
+in **Settings → System** to block files that match a malware signature before parsing them.
+Pagebara reports a skipped scan if ClamAV is unavailable or the file exceeds the 32 MiB
+whole-file limit. It connects to loopback port 3310 (`PAGEBARA_CLAMD_PORT`) or the Unix
+socket set in `PAGEBARA_CLAMD_SOCKET`. The built-in document checks work independently.
+
 ## Features
 
 - **Reading**: rendering from our own engine (parser, fonts, colour management,

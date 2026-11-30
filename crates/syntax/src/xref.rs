@@ -60,6 +60,8 @@ pub struct Xref {
     pub kind: Kind,
     /// Offset of the newest section, for `/Prev` of an incremental update.
     pub startxref: usize,
+    /// A backward link to an earlier cross-reference section. Linearization uses a forward link.
+    pub previous_revision: Option<bool>,
 }
 
 /// Bounds hostile `/Prev` chains.
@@ -87,30 +89,42 @@ pub fn load(src: &[u8], shift: usize) -> Result<Xref> {
         trailer: Dict::new(),
         kind: Kind::Table,
         startxref,
+        previous_revision: Some(false),
     };
     let mut todo = vec![startxref];
     let mut seen = Vec::new();
     let mut first = true;
     while let Some(off) = todo.pop() {
         if seen.contains(&off) || seen.len() >= MAX_SECTIONS {
+            x.previous_revision = None;
             continue;
         }
         seen.push(off);
-        let (kind, data) = section(src, off).or_else(|e| match shift {
-            0 => Err(e),
-            s => section(src, off + s),
-        })?;
+        let read = |pos: usize| {
+            section(src, pos).or_else(|e| match pos.checked_add(shift).filter(|_| shift != 0) {
+                Some(at) => section(src, at),
+                None => Err(e),
+            })
+        };
+        let (kind, data) = read(off)?;
+        if !data.complete {
+            x.previous_revision = None;
+        }
         let (mut entries, trailer) = (data.entries, data.dict);
-        if let Some(stm) = trailer
-            .int(b"XRefStm")
-            .and_then(|o| usize::try_from(o).ok())
-            && !seen.contains(&stm)
-        {
-            // Hybrid file: the stream's entries take precedence over the table's free ones.
-            seen.push(stm);
-            if let Ok((_, s)) = section(src, stm) {
+        if let Some(value) = trailer.get(b"XRefStm") {
+            let stm = value.as_int().and_then(|n| usize::try_from(n).ok());
+            if let Some(stm) = stm.filter(|stm| !seen.contains(stm))
+                && let Ok((Kind::Stream, s)) = read(stm)
+            {
+                seen.push(stm);
+                if !s.complete {
+                    x.previous_revision = None;
+                }
+                // The stream's entries take precedence over the table's free ones.
                 let table = std::mem::replace(&mut entries, s.entries);
                 entries.extend(table);
+            } else {
+                x.previous_revision = None;
             }
         }
         for (n, e) in entries {
@@ -121,7 +135,12 @@ pub fn load(src: &[u8], shift: usize) -> Result<Xref> {
             first = false;
         }
         if let Some(prev) = trailer.int(b"Prev").and_then(|p| usize::try_from(p).ok()) {
+            if prev < off && x.previous_revision.is_some() {
+                x.previous_revision = Some(true);
+            }
             todo.push(prev);
+        } else if trailer.contains(b"Prev") {
+            x.previous_revision = None;
         }
         merge_trailer(&mut x.trailer, trailer);
     }
@@ -156,6 +175,7 @@ pub fn find_startxref(src: &[u8]) -> Option<usize> {
 }
 
 struct SectionData {
+    complete: bool,
     entries: Vec<(u32, Entry)>,
     dict: Dict,
 }
@@ -215,7 +235,11 @@ fn table(mut lex: Lexer<'_>) -> Result<SectionData> {
         Object::Dict(d) => d,
         _ => return Err(Error::Xref("trailer is not a dictionary")),
     };
-    Ok(SectionData { entries, dict })
+    Ok(SectionData {
+        entries,
+        dict,
+        complete: true,
+    })
 }
 
 fn stream_section(src: &[u8], off: usize) -> Result<SectionData> {
@@ -227,14 +251,17 @@ fn stream_section(src: &[u8], off: usize) -> Result<SectionData> {
         return Err(Error::Xref("xref offset points at no xref stream"));
     }
     let data = decode_direct(src, &s)?;
-    let entries = stream_entries(&s.dict, &data).ok_or(Error::Xref("bad xref stream"))?;
+    let mut complete = !data.damaged && data.image.is_none();
+    let entries =
+        stream_entries(&s.dict, &data.data, &mut complete).ok_or(Error::Xref("bad xref stream"))?;
     Ok(SectionData {
         entries,
         dict: s.dict,
+        complete,
     })
 }
 
-pub fn stream_entries(dict: &Dict, data: &[u8]) -> Option<Vec<(u32, Entry)>> {
+fn stream_entries(dict: &Dict, data: &[u8], complete: &mut bool) -> Option<Vec<(u32, Entry)>> {
     let w: Vec<usize> = dict
         .get(b"W")?
         .as_array()?
@@ -251,19 +278,28 @@ pub fn stream_entries(dict: &Dict, data: &[u8]) -> Option<Vec<(u32, Entry)>> {
         return None;
     }
     let size = dict.int(b"Size").unwrap_or(0);
-    let index: Vec<i64> = match dict.get(b"Index").and_then(Object::as_array) {
-        Some(a) => a.iter().filter_map(Object::as_int).collect(),
-        None => vec![0, size],
+    let index: Vec<i64> = match dict.get(b"Index") {
+        Some(Object::Array(a)) => {
+            let index: Vec<_> = a.iter().filter_map(Object::as_int).collect();
+            *complete &= index.len() == a.len() && index.len().is_multiple_of(2);
+            index
+        }
+        other => {
+            *complete &= other.is_none();
+            vec![0, size]
+        }
     };
     let field = |b: &[u8]| b.iter().fold(0u64, |v, &x| v << 8 | u64::from(x));
     let mut rows = data.chunks_exact(row);
     let mut out = Vec::new();
     for pair in index.as_chunks::<2>().0 {
         let (Ok(start), Ok(count)) = (u32::try_from(pair[0]), u32::try_from(pair[1])) else {
+            *complete = false;
             continue;
         };
         for i in 0..count {
             let Some(r) = rows.next() else {
+                *complete = false;
                 return Some(out);
             };
             let (a, rest) = r.split_at(w0);

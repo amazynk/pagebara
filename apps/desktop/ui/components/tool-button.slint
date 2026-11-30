@@ -19,6 +19,7 @@ export component ToolButton inherits Rectangle {
     // Opens a menu: a small arrow after the name.
     in property <bool> caret;
     in property <bool> danger;
+    in property <bool> warning;
     // A filled button, for the step that finishes a tool's work.
     in property <bool> primary;
     callback clicked;
@@ -28,7 +29,7 @@ export component ToolButton inherits Rectangle {
     // And without it.
     out property <length> tight-width: (icon.width > 0 ? 32px : 22px + txt.preferred-width) + (caret ? 10px : 0px);
     property <bool> with-text: labelled || icon.width == 0;
-    property <color> fg: !enabled ? Theme.faint : primary ? Theme.on-accent : danger ? Theme.danger : checked ? Theme.accent-fg : Theme.text;
+    property <color> fg: !enabled ? Theme.faint : primary ? Theme.on-accent : danger ? Theme.danger : warning ? Theme.warning : checked ? Theme.accent-fg : Theme.text;
 
     public function focus-button() {
         focus.focus();

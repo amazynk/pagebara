@@ -1,0 +1,238 @@
+# Turn on whole-file checking from the welcome screen, then restore the default.
+key ctrl+,
+assert dialog == settings
+click "System" 150
+assert security.autoscan == false
+click "Scan PDFs with local ClamAV before opening" 150
+assert security.autoscan == true
+click "Scan PDFs with local ClamAV before opening" 150
+assert security.autoscan == false
+key escape
+# The document's open action, rendering and thumbnail creation never open URLs.
+call record-external
+open "$SAMPLES/sharing.pdf"
+call set sidebar pages
+await thumbs.drawn > 0 20000
+await security.alert == Automatic link blocked 20000
+click "Dismiss alert"
+assert security.alert ==
+assert security.issue == Automatic link blocked
+click "Document security" 200
+assert dialog == incoming
+assert security.findings contains Web link to example.org · When this PDF opens
+click "Done" 150
+assert external.count == 0
+click annot 1 1 300
+assert dialog.title == links.example.org
+assert dialog.text == https://links.example.org/details
+click "Cancel"
+assert external.count == 0
+click annot 1 2 300
+assert dialog.title == Link blocked
+key escape
+assert external.count == 0
+tool forms
+click annot 1 3 300
+assert dialog.title == forms.example.org
+click #LinkDialog::open-button 300
+assert external.count == 1
+assert external.last == open https://forms.example.org/details
+click "Inspect before sharing" 200
+assert dialog == sharing
+await sharing.ready == true 20000
+assert sharing.rows contains links.example.org
+assert sharing.rows contains note.txt
+assert sharing.rows contains Web link to example.org · When this PDF opens
+assert sharing.rows contains Document information
+screenshot 38-sharing.png
+# Choosing the source as the destination cannot replace it.
+call answer-file "$SAMPLES/sharing.pdf"
+click "Save copy…"
+await dialog.error contains Choose a new filename 20000
+call answer-file "$OUT/sharing-cleaned.pdf"
+click "Save copy…"
+await dialog.title == Copy saved 20000
+assert dialog.text contains Verified removal
+assert dialog.text contains Embedded files
+key escape
+assert file.exists:$OUT/sharing-cleaned.pdf == true
+open "$OUT/sharing-cleaned.pdf"
+assert security.issue ==
+click "Document security" 150
+assert dialog == incoming
+assert security.findings ==
+click "Done" 150
+click "sharing.pdf" 200
+assert title == sharing.pdf
+assert security.issue == Automatic link blocked
+assert security.alert ==
+click "sharing-cleaned.pdf" 200
+assert title == sharing-cleaned.pdf
+assert security.issue ==
+assert security.alert ==
+key ctrl+k
+type "Inspect before sharing" 250
+key return
+await sharing.ready == true 20000
+assert sharing.rows ==
+key escape
+open "$SAMPLES/signed.pdf"
+key ctrl+k
+type "Inspect before sharing" 250
+key return
+await sharing.ready == true 20000
+assert sharing.signed == true
+assert external.count == 1
+key escape
+# Review page and form findings using Pagebara's editing tools. QR decoding stays offline.
+open "$SAMPLES/sharing-review.pdf"
+call organize
+assert mode == organize
+click "Inspect before sharing" 200
+await sharing.ready == true 20000
+assert sharing.rows contains Page 1 · Comment
+assert sharing.rows contains shows shown.example.org
+assert sharing.rows contains QR code links to qr.example.org
+assert sharing.rows contains Filename extension differs
+assert sharing.rows contains Text under a dark rectangle can still be copied. Page 1 · Link text shows
+assert sharing.warning contains Text under the dark rectangle on page 1 will still be readable in the saved copy
+screenshot 38-content-review.png
+click "Document metadata and private application data"
+assert sharing.metadata == false
+click "Show redaction" 300
+await dialog == none 3000
+assert page == 1
+assert tool == 6
+assert mode == view
+screenshot 38-located-redaction.png
+click "Back to findings"
+assert sharing.ready == true
+assert sharing.metadata == false
+click "Show link" 300
+await dialog == none 3000
+assert tool == 0
+assert external.count == 1
+click "Back to findings"
+# Scroll through other document details to reach the field.
+move "Show link" 200
+scroll 160 400
+click "Show field" 300
+await dialog == none 3000
+assert page == 1
+assert tool == 5
+click annot 1 3 300
+assert field.editing == true
+key ctrl+a
+key backspace
+click "Back to findings"
+await sharing.ready == true 20000
+assert sharing.rows !contains Form field contains a value
+assert sharing.metadata == false
+call answer-file "$OUT/review-copy.pdf"
+click "Save copy…"
+await dialog.title == Copy saved 20000
+assert dialog.text contains Embedded files
+assert dialog.text !contains Document metadata
+assert dialog.text contains Text under the dark rectangle on page 1
+key escape
+open "$OUT/review-copy.pdf"
+key ctrl+k
+type "Inspect before sharing" 250
+key return
+await sharing.ready == true 20000
+assert sharing.warning contains on page 1 will still be readable
+assert sharing.rows !contains actual.example.org
+click "Redact and sanitize…" 300
+assert dialog == redactapply
+key escape
+assert external.count == 1
+# Inspect a picture and a pale cover, then check the structural copy and original page text.
+open "$SAMPLES/sharing-overlays.pdf"
+zoom 400 0
+call reflow on
+assert reflow == true
+click "Inspect before sharing" 200
+await sharing.ready == true 20000
+assert sharing.rows contains Page 1 · Text beneath an image
+assert sharing.rows contains Page 2 · Text under a solid rectangle
+assert sharing.rows contains Page 3 · Invisible text
+assert sharing.rows !contains Page 3 · Text beneath an image
+assert sharing.rows contains Page 4 · Text under a solid rectangle
+assert sharing.rows contains Page 5 · Text under a solid rectangle
+assert sharing.rows contains Page 5 · Invisible text
+assert sharing.rows contains Page 6 · Text under a solid rectangle
+assert sharing.rows contains Page 7 · Text under a solid rectangle
+assert sharing.rows contains Page 8 · Text under a solid rectangle
+assert sharing.warning contains Text beneath the image on page 1
+screenshot 38-overlay-review.png
+click "Show redaction" 300
+await dialog == none 3000
+assert reflow == false
+assert page == 1
+click "Back to findings"
+call answer-file "$OUT/overlay-copy.pdf"
+click "Save copy…"
+await dialog.title == Copy saved 20000
+assert dialog.text contains Text beneath the image on page 1
+key escape
+open "$OUT/overlay-copy.pdf"
+assert page.text:1 contains Sample private text
+assert page.text:2 contains Sample private text
+assert page.text:4 contains HELLO
+assert page.text:5 contains HELLO
+assert page.text:6 contains HELLO
+assert page.text:7 contains HELLO
+assert page.text:8 contains HELLO
+
+# Audit a document on open, inspect its attached PDF, preview one undoable mark, then verify the saved result.
+open "$SAMPLES/security-case.pdf"
+await security.alert == JS action blocked 20000
+call language tr
+await security.alert == JS eylemi engellendi 20000
+call language en
+await security.alert == JS action blocked 20000
+click "Review security"
+assert dialog == incoming
+assert security.findings == JavaScript action · When this PDF opens
+assert security.scan == Not scanned for malware yet.
+click "Scan PDFs with local ClamAV before opening"
+assert security.autoscan == true
+click "Scan PDFs with local ClamAV before opening"
+assert security.autoscan == false
+screenshot 38-incoming-security.png
+click #IncomingDialog::sharing-review
+await sharing.ready == true 20000
+assert sharing.rows contains JavaScript action · When this PDF opens
+assert sharing.rows !contains JS action blocked
+assert sharing.rows contains Attachment brief.pdf · Page 1 · QR code
+assert sharing.rows contains Attachment brief.pdf · Page 1 · Text under a dark rectangle
+click "Scan attachments for malware" 200
+await sharing.scan contains Attachment scan 40000
+assert sharing.rows contains Attachment marker.txt
+click "Show redaction" 250
+assert redact.marks == 0
+click "Mark this area" 250
+assert redact.marks == 1
+click "Apply redactions…" 250
+assert dialog == redactapply
+call redact-apply "$OUT/security-redacted.pdf"
+await dialog == redactreport 30000
+assert redact.clean == true
+key escape
+assert page.text:1 !contains SPRING-CEDAR-27
+assert page.text:1 contains Vendor handoff
+assert external.count == 1
+key ctrl+k
+type "security audit" 200
+key return
+assert dialog == incoming
+assert security.findings !contains JavaScript action · When this PDF opens
+click "Done"
+key ctrl+k
+type "Scan this PDF" 200
+key return
+await dialog == incoming 3000
+await security.scan != Not scanned for malware yet. 3000
+await security.scan !contains Scanning the PDF 40000
+click "Close document"
+assert title != security-redacted.pdf

@@ -19,6 +19,17 @@ use slint::{ComponentHandle, LogicalPosition, Model, Timer, TimerMode};
 use crate::app::{App, State};
 use crate::{AppState, AppWindow, DialogKind, Mode, ViewState};
 
+// Enabled only by an explicit script command. Tests observe document-directed OS and HTTP
+// calls without launching a browser or sending a request.
+static EXTERNAL: std::sync::OnceLock<std::sync::Mutex<Vec<String>>> = std::sync::OnceLock::new();
+pub fn record_external(kind: &str, value: &str) -> bool {
+    if let Some(events) = EXTERNAL.get() {
+        events.lock().unwrap().push(format!("{kind} {value}"));
+        return true;
+    }
+    false
+}
+
 /// The exit status once the script ends.
 pub static EXIT: AtomicI32 = AtomicI32::new(0);
 
@@ -682,6 +693,15 @@ fn query(_app: &Rc<App>, s: &mut State, ui: &AppWindow, key: &str) -> Result<Str
         "colour" => st.get_colour().to_string(),
         "message" => st.get_message().to_string(),
         "dialog" => format!("{:?}", st.get_dialog()).to_lowercase(),
+        "external.count" => EXTERNAL
+            .get()
+            .map_or(0, |e| e.lock().unwrap().len())
+            .to_string(),
+        "external.last" => EXTERNAL
+            .get()
+            .and_then(|e| e.lock().unwrap().last().cloned())
+            .unwrap_or_default(),
+        "dialog.title" => st.get_dialog_title().to_string(),
         "dialog.text" => st.get_dialog_text().to_string(),
         "signatures" => s
             .sign
@@ -953,6 +973,11 @@ fn call(
             .ok_or_else(|| format!("{cmd} needs an argument"))
     };
     match cmd {
+        "record-external" => EXTERNAL
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap()
+            .clear(),
         "answer-file" => crate::app::pick::answer_next(PathBuf::from(arg(0)?)),
         "save" => app.save(s, ui, None),
         "save-as" | "save-compact" => {

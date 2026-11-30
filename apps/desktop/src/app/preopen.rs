@@ -6,17 +6,17 @@ use std::rc::Rc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
 
-use pagebara_app_core::session::{self, OpenError, Opened};
+use pagebara_app_core::session::OpenError;
 use pagebara_i18n::tr;
 use slint::ComponentHandle;
 
-use super::{App, post};
+use super::{App, incoming, post};
 use crate::AppState;
 
 /// How long after starting to read the files the first frame may wait for them.
 const WAIT_FOR: Duration = Duration::from_millis(150);
 
-type Outcome = Result<Opened, OpenError>;
+type Outcome = Result<incoming::Checked, OpenError>;
 
 #[derive(Debug)]
 pub struct PreOpen {
@@ -27,7 +27,7 @@ pub struct PreOpen {
 impl PreOpen {
     /// Starts reading `files` (each once) on background threads. With files to show, also
     /// scans the system fonts now, as their pages may need substitutes.
-    pub fn start(files: &[PathBuf]) -> PreOpen {
+    pub fn start(files: &[PathBuf], scan: bool) -> PreOpen {
         let mut seen = Vec::new();
         let mut out = Vec::new();
         for path in files {
@@ -40,7 +40,7 @@ impl PreOpen {
             let p = path.clone();
             pagebara_thread::spawn("io-open", move || {
                 crate::startup::mark("reading the document");
-                let _ = tx.send(session::open_file(&p));
+                let _ = tx.send(incoming::open_file(&p, scan));
                 crate::startup::mark("document parsed");
             });
             out.push((path.clone(), rx));
@@ -61,7 +61,7 @@ impl PreOpen {
             match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
                 Ok(result) => {
                     app.state.borrow_mut().opening = Some(self.started);
-                    app.opened(Some(path), result);
+                    app.open_checked(Some(path), result);
                 }
                 Err(RecvTimeoutError::Timeout) => {
                     let started = self.started;
@@ -72,7 +72,7 @@ impl PreOpen {
                     });
                     pagebara_thread::spawn("io-open-wait", move || {
                         if let Ok(result) = rx.recv() {
-                            post(move |app| app.opened(Some(path), result));
+                            post(move |app| app.open_checked(Some(path), result));
                         }
                     });
                 }

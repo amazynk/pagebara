@@ -4,6 +4,8 @@ import { RowLayout } from "components/row.slint";
 import { Theme } from "theme.slint";
 import { AppState, Mode, DialogKind, Chrome } from "state.slint";
 import { Button, IconButton, Pressable, FocusNav, Keys } from "components/button.slint";
+import { ToolButton } from "components/tool-button.slint";
+import { SharingState } from "sharing.slint";
 import { SegmentedControl } from "components/segmented.slint";
 import { Divider, MenuCard, MenuItem } from "components/panel.slint";
 import { LibraryState } from "library.slint";
@@ -185,7 +187,10 @@ export component TopBar inherits Rectangle {
     property <length> gap-start: Theme.rtl ? end.x + end.width : start.x + start.width;
     property <length> gap-end: Theme.rtl ? start.x : end.x;
     // What the search field and the name can have; the switch and the buttons come first.
-    property <length> spare: root.width - inset - 20px - cs - 8px - (2 * cs + 12px + save-btn.preferred-width + 8px);
+    property <length> room: root.width - inset - 20px - cs - 8px - (2 * cs + 12px + save-btn.preferred-width + 8px);
+    // On compact windows both reviews keep their own buttons. Their names remain in the tooltips.
+    property <bool> review-labels: room >= switch-width + security.full-width + sharing.full-width + 210px;
+    property <length> spare: room - (has-doc ? security.width + sharing.width + 12px : 0px);
     property <bool> search-wide: view && (AppState.find-visible || spare - switch-width - 60px >= 210px);
     property <length> search-width: !search-wide ? cs : AppState.find-visible ? max(180px, min(300px, spare - 150px)) : 200px;
     property <bool> segmented: spare - search-width - 6px - switch-width - 28px >= 0px;
@@ -492,6 +497,23 @@ export component TopBar inherits Rectangle {
             clicked => {
                 AppState.set-theme(Theme.high-contrast ? (Theme.dark ? 4 : 3) : Theme.dark ? 1 : 2);
             }
+        }
+        security := ToolButton {
+            shown: root.has-doc;
+            labelled: root.review-labels;
+            label: @tr("Document security");
+            icon: SharingState.security-issue != "" ? @image-url("icons/shield-alert.svg") : @image-url("icons/shield-outline.svg");
+            danger: SharingState.security-match;
+            warning: SharingState.security-issue != "";
+            description: SharingState.security-issue != "" ? SharingState.security-issue : SharingState.file-scan;
+            clicked => { AppState.show-dialog(DialogKind.incoming); }
+        }
+        sharing := ToolButton {
+            shown: root.has-doc;
+            labelled: root.review-labels;
+            label: @tr("Inspect before sharing");
+            icon: @image-url("icons/file-search.svg");
+            clicked => { AppState.show-dialog(DialogKind.sharing); }
         }
         // Measured even without a document, for the room the rest has.
         Rectangle {

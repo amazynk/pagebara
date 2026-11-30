@@ -151,7 +151,7 @@ impl IPreviewHandler_Impl for Preview_Impl {
                 v.borrow_mut().insert(
                     key(w),
                     View {
-                        renderer: Renderer::new(doc),
+                        renderer: Renderer::for_background(doc),
                         page: 0,
                         bitmap: None,
                         drawn_for: (0, 0),

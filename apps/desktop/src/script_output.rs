@@ -15,6 +15,44 @@ pub fn query(s: &mut State, ui: &AppWindow, key: &str) -> Option<Result<String, 
     let pg = ui.global::<PdfaState>();
     let ag = ui.global::<AccessState>();
     Some(Ok(match key {
+        "sharing.scan" => ui
+            .global::<crate::SharingState>()
+            .get_scan_summary()
+            .to_string(),
+        "security.findings" => ui
+            .global::<crate::SharingState>()
+            .get_security_rows()
+            .iter()
+            .map(|v| v.to_string())
+            .collect::<Vec<_>>()
+            .join(" "),
+        "security.scan" => ui
+            .global::<crate::SharingState>()
+            .get_file_scan()
+            .to_string(),
+        "security.autoscan" => s.settings.system.scan_pdfs_on_open.to_string(),
+        "security.issue" => ui
+            .global::<crate::SharingState>()
+            .get_security_issue()
+            .to_string(),
+        "security.alert" => ui
+            .global::<crate::SharingState>()
+            .get_security_alert()
+            .to_string(),
+        "sharing.warning" => ui.global::<crate::SharingState>().get_warning().to_string(),
+        "sharing.metadata" => ui
+            .global::<crate::SharingState>()
+            .get_metadata()
+            .to_string(),
+        "sharing.ready" => ui.global::<crate::SharingState>().get_ready().to_string(),
+        "sharing.rows" => ui
+            .global::<crate::SharingState>()
+            .get_rows()
+            .iter()
+            .map(|row| row.label)
+            .collect::<Vec<_>>()
+            .join(" "),
+        "sharing.signed" => ui.global::<crate::SharingState>().get_signed().to_string(),
         "optimize.busy" => og.get_busy().to_string(),
         "optimize.preset" => og.get_preset().to_string(),
         "optimize.after" => og.get_after().to_string(),

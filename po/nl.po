@@ -59,7 +59,7 @@ msgstr[0] "{n} wijziging: {} woorden ingevoegd, {} verwijderd, {} verplaatst · 
 msgstr[1] "{n} wijzigingen: {} woorden ingevoegd, {} verwijderd, {} verplaatst · {} pagina's ingevoegd, {} verwijderd, {} zien er anders uit · {} s"
 
 #. where a link goes
-#: apps/desktop/src/app/compare.rs:338 apps/desktop/src/app/library.rs:361
+#: apps/desktop/src/app/compare.rs:338 apps/desktop/src/app/library.rs:362
 #: crates/app-core/src/reading_order.rs:347
 msgid "page {}"
 msgstr "pagina {}"
@@ -116,7 +116,7 @@ msgid "Save as PDF/A"
 msgstr "Opslaan als PDF/A"
 
 #: apps/desktop/src/app/conformance.rs:204 apps/desktop/src/app/optimize.rs:226
-#: apps/desktop/src/app/redaction.rs:449 crates/app-core/src/session/save.rs:56
+#: apps/desktop/src/app/redaction.rs:460 crates/app-core/src/session/save.rs:56
 msgid "The file could not be written: {}"
 msgstr "Het bestand kan niet worden geschreven: {}"
 
@@ -159,40 +159,52 @@ msgstr "Kopniveau"
 msgid "Table header cells"
 msgstr "Kopcellen van tabel"
 
-#: apps/desktop/src/app/dialogs.rs:40
+#: apps/desktop/src/app/dialogs.rs:41
 msgid "Owner password needed"
 msgstr "Eigenaarswachtwoord nodig"
 
-#: apps/desktop/src/app/dialogs.rs:42
+#: apps/desktop/src/app/dialogs.rs:43
 msgid "{} If you know the owner password, enter it to allow all changes."
 msgstr "{} Als u het eigenaarswachtwoord weet, voer het dan in om alle wijzigingen toe te staan."
 
-#: apps/desktop/src/app/dialogs.rs:83
+#: apps/desktop/src/app/dialogs.rs:56
+msgid "Pagebara opens only HTTP and HTTPS links without sign-in details."
+msgstr ""
+
+#: apps/desktop/src/app/dialogs.rs:57 crates/app-core/src/sharing.rs:135
+msgid "Link blocked"
+msgstr "Link geblokkeerd"
+
+#: apps/desktop/src/app/dialogs.rs:110
 msgid "Changing the protection of this document needs its owner password."
 msgstr "Voor het wijzigen van de beveiliging van dit document is het eigenaarswachtwoord nodig."
 
-#: apps/desktop/src/app/dialogs.rs:159 apps/desktop/ui/dialogs.slint:206
+#: apps/desktop/src/app/dialogs.rs:192 apps/desktop/ui/dialogs.slint:206
 msgid "Remove protection"
 msgstr "Beveiliging verwijderen"
 
-#: apps/desktop/src/app/dialogs.rs:166
+#: apps/desktop/src/app/dialogs.rs:199
 msgid "Protection removed. Save to write the file without it."
 msgstr "Beveiliging verwijderd. Sla op om het bestand zonder beveiliging te schrijven."
 
-#: apps/desktop/src/app/dialogs.rs:177
+#: apps/desktop/src/app/dialogs.rs:210
 msgid "Owner password accepted: all changes are allowed now."
 msgstr "Eigenaarswachtwoord geaccepteerd: alle wijzigingen zijn nu toegestaan."
 
-#: apps/desktop/src/app/dialogs.rs:180
+#: apps/desktop/src/app/dialogs.rs:213
 msgid "That is not the owner password."
 msgstr "Dat is niet het eigenaarswachtwoord."
 
-#: apps/desktop/src/app/dialogs.rs:228 apps/desktop/ui/dialogs.slint:96
+#: apps/desktop/src/app/dialogs.rs:222
+msgid "Sharing report copied as JSON."
+msgstr ""
+
+#: apps/desktop/src/app/dialogs.rs:305 apps/desktop/ui/dialogs.slint:96
 #: apps/desktop/ui/dialogs.slint:221
 msgid "Protect"
 msgstr "Beveiligen"
 
-#: apps/desktop/src/app/dialogs.rs:238
+#: apps/desktop/src/app/dialogs.rs:315
 msgid "Protection set. Save to apply it to the file."
 msgstr "Beveiliging ingesteld. Sla op om deze op het bestand toe te passen."
 
@@ -468,7 +480,7 @@ msgstr "De tekst loopt {} punten lager door dan waar hij eindigde; hij kan bedek
 #. filter: show differences in the text
 #. kinds of form field
 #. what redaction searches for: plain text
-#: apps/desktop/src/app/forms.rs:85 apps/desktop/ui/app.slint:272
+#: apps/desktop/src/app/forms.rs:85 apps/desktop/ui/app.slint:275
 #: apps/desktop/ui/compare.slint:220 apps/desktop/ui/stamps.slint:185
 #: apps/desktop/ui/stamps.slint:700 apps/mobile/ui/prep-bar.slint:150
 #: crates/app-core/src/object_edit/select.rs:76
@@ -571,9 +583,65 @@ msgstr "Deze knop voert ‘{}’ uit, wat Pagebara niet doet."
 msgid "This button does nothing."
 msgstr "Deze knop doet niets."
 
-#: apps/desktop/src/app/forms.rs:555
-msgid "This button runs a script, which Pagebara does not run."
-msgstr "Deze knop voert een script uit, dat Pagebara niet uitvoert."
+#: apps/desktop/src/app/forms.rs:553 apps/desktop/src/app/input.rs:1038
+#: crates/app-core/src/sharing.rs:132
+msgid "JS action blocked"
+msgstr "JS-actie geblokkeerd"
+
+#: apps/desktop/src/app/forms.rs:554
+msgid "Button action blocked"
+msgstr "Knopactie geblokkeerd"
+
+#: apps/desktop/src/app/incoming.rs:47
+msgid "This PDF is larger than the 32 MiB scan limit."
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:92
+msgid "Scanning the PDF for malware…"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:95
+#: crates/app-core/src/sharing/review/attachments.rs:125
+msgid "Malware signature found ({})"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:96
+#: crates/app-core/src/sharing/review/attachments.rs:130
+msgid "No malware signatures found."
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:97
+#: crates/app-core/src/sharing/review/attachments.rs:137
+msgid "Malware scan skipped. {}"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:98
+msgid "Not scanned for malware yet."
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:108
+msgid "Malware signature found"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:112
+msgid "Security check incomplete"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:114
+msgid "Malware scan skipped"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:125
+msgid "Checking actions and attachment names…"
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:129
+msgid "Pagebara could only check part of this PDF."
+msgstr ""
+
+#: apps/desktop/src/app/incoming.rs:131
+msgid "No suspicious actions or attachment names found."
+msgstr ""
 
 #: apps/desktop/src/app/input.rs:502
 msgid "There is no text to mark on this page."
@@ -640,34 +708,34 @@ msgstr "Tekstvak toevoegen"
 msgid "This link opens another file ({}); Pagebara does not follow it."
 msgstr "Deze koppeling opent een ander bestand ({}); Pagebara volgt haar niet."
 
-#: apps/desktop/src/app/input.rs:1041
+#: apps/desktop/src/app/input.rs:1044
 msgid "This link runs a “{}” action, which Pagebara does not do."
 msgstr "Deze koppeling voert een ‘{}’-actie uit, wat Pagebara niet doet."
 
-#: apps/desktop/src/app/input.rs:1049
+#: apps/desktop/src/app/input.rs:1052
 msgid "This link leads nowhere in this document."
 msgstr "Deze koppeling leidt nergens heen in dit document."
 
-#: apps/desktop/src/app/input.rs:1056
+#: apps/desktop/src/app/input.rs:1059
 msgid "This link leads to a page that does not exist."
 msgstr "Deze koppeling leidt naar een pagina die niet bestaat."
 
-#: apps/desktop/src/app/input.rs:1080 apps/desktop/src/app/live.rs:153
+#: apps/desktop/src/app/input.rs:1083 apps/desktop/src/app/live.rs:153
 #: apps/mobile/src/app/live.rs:325
 msgid "This document's security settings do not allow copying text."
 msgstr "De beveiligingsinstellingen van dit document staan het kopiëren van tekst niet toe."
 
-#: apps/desktop/src/app/input.rs:1091 apps/mobile/src/app/live.rs:341
+#: apps/desktop/src/app/input.rs:1094 apps/mobile/src/app/live.rs:341
 msgid "Copied {n} character."
 msgid_plural "Copied {n} characters."
 msgstr[0] "{n} teken gekopieerd."
 msgstr[1] "{n} tekens gekopieerd."
 
-#: apps/desktop/src/app/input.rs:1093 apps/desktop/src/app/live.rs:174
+#: apps/desktop/src/app/input.rs:1096 apps/desktop/src/app/live.rs:174
 msgid "Could not copy: {}"
 msgstr "Kan niet kopiëren: {}"
 
-#: apps/desktop/src/app/input.rs:1136
+#: apps/desktop/src/app/input.rs:1139
 msgid "There is no text on this page."
 msgstr "Er staat geen tekst op deze pagina."
 
@@ -685,7 +753,7 @@ msgstr "Selecteer eerst tekst met Ctrl+A of de aanwijzer, of schakel over naar h
 
 #: apps/desktop/src/app/language.rs:37
 #: apps/desktop/ui/appearance-picker.slint:95
-#: apps/desktop/ui/settings.slint:183 apps/mobile/src/app/language.rs:43
+#: apps/desktop/ui/settings.slint:184 apps/mobile/src/app/language.rs:43
 msgid "Follow the system"
 msgstr "Systeem volgen"
 
@@ -699,65 +767,69 @@ msgstr[1] ""
 msgid "Add a folder to the library"
 msgstr "Een map aan de bibliotheek toevoegen"
 
+#: apps/desktop/src/app/library.rs:320
+msgid "Indexing incomplete"
+msgstr ""
+
 #. in the library list, a password-protected document
-#: apps/desktop/src/app/library.rs:321
+#: apps/desktop/src/app/library.rs:322
 msgid "locked"
 msgstr "vergrendeld"
 
-#: apps/desktop/src/app/library.rs:322 apps/desktop/src/app/mod.rs:1913
+#: apps/desktop/src/app/library.rs:323 apps/desktop/src/app/mod.rs:1978
 #: apps/desktop/src/app/ocr.rs:371 apps/desktop/ui/tool-row.slint:869
 msgid "{n} page"
 msgid_plural "{n} pages"
 msgstr[0] "{n} pagina"
 msgstr[1] "{n} pagina's"
 
-#: apps/desktop/src/app/library.rs:333 apps/desktop/ui/welcome.slint:111
+#: apps/desktop/src/app/library.rs:334 apps/desktop/ui/welcome.slint:111
 msgid "Open {}"
 msgstr "{} openen"
 
-#: apps/desktop/src/app/library.rs:350
+#: apps/desktop/src/app/library.rs:351
 msgid "{n} page matches"
 msgid_plural "{n} pages match"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/desktop/src/app/library.rs:356
+#: apps/desktop/src/app/library.rs:357
 msgid "Open {} at page {}"
 msgstr "{} openen op pagina {}"
 
 #. heading over the recently opened files
-#: apps/desktop/src/app/library.rs:416 apps/desktop/ui/welcome.slint:95
+#: apps/desktop/src/app/library.rs:417 apps/desktop/ui/welcome.slint:95
 #: apps/mobile/ui/home.slint:63
 msgid "Recent"
 msgstr "Recent"
 
-#: apps/desktop/src/app/library.rs:441
+#: apps/desktop/src/app/library.rs:442
 msgid "In your folders"
 msgstr ""
 
-#: apps/desktop/src/app/library.rs:457
+#: apps/desktop/src/app/library.rs:458
 msgid "Name or title"
 msgstr ""
 
-#: apps/desktop/src/app/library.rs:463
+#: apps/desktop/src/app/library.rs:464
 msgid "In the text"
 msgstr ""
 
-#: apps/desktop/src/app/library.rs:632
+#: apps/desktop/src/app/library.rs:633
 msgid "Looking for documents…"
 msgstr "Documenten zoeken…"
 
-#: apps/desktop/src/app/library.rs:669
+#: apps/desktop/src/app/library.rs:670
 msgid "Indexing {} of {} documents…"
 msgstr "{} van {} documenten indexeren…"
 
-#: apps/desktop/src/app/library.rs:695
+#: apps/desktop/src/app/library.rs:696
 msgid "{n} document · indexing stopped"
 msgid_plural "{n} documents · indexing stopped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/desktop/src/app/library.rs:701
+#: apps/desktop/src/app/library.rs:702
 msgid "{n} document · up to date"
 msgid_plural "{n} documents · up to date"
 msgstr[0] ""
@@ -795,7 +867,7 @@ msgstr "Daar staat geen afbeelding."
 msgid "Recognizing the text in the area…"
 msgstr "Tekst in het gebied herkennen…"
 
-#: apps/desktop/src/app/macos_menu.rs:14 apps/desktop/ui/palette.slint:84
+#: apps/desktop/src/app/macos_menu.rs:14 apps/desktop/ui/palette.slint:88
 msgid "About {}"
 msgstr "Over {}"
 
@@ -836,12 +908,12 @@ msgstr "Venster"
 msgid "Help"
 msgstr "Help"
 
-#: apps/desktop/src/app/mod.rs:1183 apps/mobile/src/platform/host.rs:73
+#: apps/desktop/src/app/mod.rs:1186 apps/mobile/src/platform/host.rs:73
 #: apps/mobile/ui/home.slint:38
 msgid "Open a PDF"
 msgstr "Een PDF openen"
 
-#: apps/desktop/src/app/mod.rs:1184 apps/desktop/src/app/organize.rs:402
+#: apps/desktop/src/app/mod.rs:1187 apps/desktop/src/app/organize.rs:402
 #: apps/desktop/src/app/organize.rs:511 apps/desktop/src/app/pick.rs:79
 #: apps/desktop/src/app/print.rs:298 apps/desktop/src/app/stamps.rs:411
 #: apps/desktop/src/app/stamps.rs:423 apps/desktop/src/app/stamps.rs:474
@@ -850,28 +922,36 @@ msgid "PDF documents"
 msgstr "PDF-documenten"
 
 #. verb, on a button that opens the document
-#: apps/desktop/src/app/mod.rs:1215 apps/desktop/src/app/preopen.rs:71
+#: apps/desktop/src/app/mod.rs:1218 apps/desktop/src/app/preopen.rs:71
 #: apps/desktop/ui/password-dialog.slint:138
 msgid "Opening…"
 msgstr "Openen…"
 
-#: apps/desktop/src/app/mod.rs:1224
+#: apps/desktop/src/app/mod.rs:1227
 msgid "Could not fill in the form: {}."
 msgstr "Kan het formulier niet invullen: {}."
 
 #: apps/desktop/src/app/mod.rs:1263
+msgid "Pagebara didn’t open “{0}”. ClamAV found the malware signature “{1}”."
+msgstr ""
+
+#: apps/desktop/src/app/mod.rs:1268
+msgid "PDF blocked by malware scan"
+msgstr ""
+
+#: apps/desktop/src/app/mod.rs:1292
 msgid "Could not open “{}”"
 msgstr ""
 
-#: apps/desktop/src/app/mod.rs:1264
+#: apps/desktop/src/app/mod.rs:1293
 msgid "Could not open the file"
 msgstr "Kan het bestand niet openen"
 
-#: apps/desktop/src/app/mod.rs:1747
+#: apps/desktop/src/app/mod.rs:1812
 msgid "There is no page “{}”."
 msgstr "Er is geen pagina ‘{}’."
 
-#: apps/desktop/src/app/mod.rs:1907
+#: apps/desktop/src/app/mod.rs:1972
 msgid "{n} page · Unsaved changes"
 msgid_plural "{n} pages · Unsaved changes"
 msgstr[0] "{n} pagina · Niet-opgeslagen wijzigingen"
@@ -1144,7 +1224,7 @@ msgstr "Citaat"
 
 #. a footnote or endnote in the document's structure, read by screen readers
 #. noun, a kind of annotation (a sticky note)
-#: apps/desktop/src/app/page_text.rs:210 apps/desktop/ui/palette.slint:54
+#: apps/desktop/src/app/page_text.rs:210 apps/desktop/ui/palette.slint:55
 #: apps/desktop/ui/right-panel.slint:353 apps/desktop/ui/tool-row.slint:418
 #: crates/app-core/src/annots.rs:32
 msgid "Note"
@@ -1166,6 +1246,10 @@ msgstr "{}, taal {}"
 #: apps/desktop/src/app/palette.rs:19 crates/integration/src/catalog.rs:347
 msgid "Recent files"
 msgstr "Recente bestanden"
+
+#: apps/desktop/src/app/palette.rs:48
+msgid "Document security audit"
+msgstr ""
 
 #: apps/desktop/src/app/panel.rs:54 apps/desktop/src/app/reading.rs:603
 #: apps/desktop/src/app/reading.rs:737 apps/desktop/ui/find-results.slint:88
@@ -1255,7 +1339,7 @@ msgid "Add check box"
 msgstr "Selectievakje toevoegen"
 
 #: apps/desktop/src/app/prepare/mod.rs:838
-#: apps/desktop/src/app/prepare/panel.rs:574 apps/mobile/src/app/prepare.rs:106
+#: apps/desktop/src/app/prepare/panel.rs:578 apps/mobile/src/app/prepare.rs:106
 #: apps/mobile/src/app/prepare.rs:562 apps/mobile/ui/prep-bar.slint:117
 msgid "Add radio button"
 msgstr "Keuzerondje toevoegen"
@@ -1469,7 +1553,7 @@ msgid "Script (kept)"
 msgstr "Script (behouden)"
 
 #: apps/desktop/src/app/prepare/panel.rs:282
-#: apps/desktop/src/app/prepare/panel.rs:979 apps/desktop/ui/prepare.slint:56
+#: apps/desktop/src/app/prepare/panel.rs:983 apps/desktop/ui/prepare.slint:56
 #: apps/mobile/src/app/prepare.rs:228 apps/mobile/ui/sheets.slint:750
 msgid "Reset form"
 msgstr "Formulier opnieuw instellen"
@@ -1509,240 +1593,244 @@ msgstr "Afdrukken"
 msgid "{} (kept)"
 msgstr "{} (behouden)"
 
-#: apps/desktop/src/app/prepare/panel.rs:341
+#: apps/desktop/src/app/prepare/panel.rs:313
+msgid "Other action (kept)"
+msgstr ""
+
+#: apps/desktop/src/app/prepare/panel.rs:345
 msgid "{n} field selected"
 msgid_plural "{n} fields selected"
 msgstr[0] "{n} veld geselecteerd"
 msgstr[1] "{n} velden geselecteerd"
 
-#: apps/desktop/src/app/prepare/panel.rs:374
+#: apps/desktop/src/app/prepare/panel.rs:378
 #: apps/desktop/ui/redaction.slint:197 apps/desktop/ui/right-panel.slint:445
 msgid "{}, page {}"
 msgstr "{}, pagina {}"
 
-#: apps/desktop/src/app/prepare/panel.rs:512 apps/mobile/src/app/prepare.rs:624
+#: apps/desktop/src/app/prepare/panel.rs:516 apps/mobile/src/app/prepare.rs:624
 msgid "Change field properties"
 msgstr "Veldeigenschappen wijzigen"
 
-#: apps/desktop/src/app/prepare/panel.rs:517 apps/mobile/src/app/prepare.rs:643
+#: apps/desktop/src/app/prepare/panel.rs:521 apps/mobile/src/app/prepare.rs:643
 msgid "Changed “{}”."
 msgstr "‘{}’ gewijzigd."
 
-#: apps/desktop/src/app/prepare/panel.rs:530
+#: apps/desktop/src/app/prepare/panel.rs:534
 msgid "There is already a field named “{}”."
 msgstr "Er is al een veld met de naam ‘{}’."
 
-#: apps/desktop/src/app/prepare/panel.rs:534
+#: apps/desktop/src/app/prepare/panel.rs:538
 msgid "Rename field"
 msgstr "Veld hernoemen"
 
-#: apps/desktop/src/app/prepare/panel.rs:537
+#: apps/desktop/src/app/prepare/panel.rs:541
 msgid "Renamed “{}” to “{}”."
 msgstr "‘{}’ hernoemd naar ‘{}’."
 
-#: apps/desktop/src/app/prepare/panel.rs:553
+#: apps/desktop/src/app/prepare/panel.rs:557
 msgid "Change export value"
 msgstr "Exportwaarde wijzigen"
 
-#: apps/desktop/src/app/prepare/panel.rs:584
+#: apps/desktop/src/app/prepare/panel.rs:588
 msgid "Added a radio button to “{}”."
 msgstr "Keuzerondje toegevoegd aan ‘{}’."
 
-#: apps/desktop/src/app/prepare/panel.rs:600
+#: apps/desktop/src/app/prepare/panel.rs:604
 msgid "Duplicate fields"
 msgstr "Velden dupliceren"
 
-#: apps/desktop/src/app/prepare/panel.rs:602 apps/mobile/src/app/prepare.rs:544
+#: apps/desktop/src/app/prepare/panel.rs:606 apps/mobile/src/app/prepare.rs:544
 #: apps/mobile/ui/prep-bar.slint:109
 msgid "Duplicate field"
 msgstr "Veld dupliceren"
 
-#: apps/desktop/src/app/prepare/panel.rs:624
+#: apps/desktop/src/app/prepare/panel.rs:628
 msgid "Duplicated as “{}”."
 msgstr "Gedupliceerd als ‘{}’."
 
-#: apps/desktop/src/app/prepare/panel.rs:633 apps/desktop/ui/prepare.slint:456
+#: apps/desktop/src/app/prepare/panel.rs:637 apps/desktop/ui/prepare.slint:456
 msgid "Delete fields"
 msgstr "Velden verwijderen"
 
-#: apps/desktop/src/app/prepare/panel.rs:635 apps/desktop/ui/prepare.slint:377
+#: apps/desktop/src/app/prepare/panel.rs:639 apps/desktop/ui/prepare.slint:377
 #: apps/mobile/src/app/prepare.rs:553 apps/mobile/ui/prep-bar.slint:124
 msgid "Delete field"
 msgstr "Veld verwijderen"
 
-#: apps/desktop/src/app/prepare/panel.rs:653
+#: apps/desktop/src/app/prepare/panel.rs:657
 msgid "{}: done."
 msgstr "{}: klaar."
 
-#: apps/desktop/src/app/prepare/panel.rs:663
+#: apps/desktop/src/app/prepare/panel.rs:667
 msgid "Copy field to all pages"
 msgstr "Veld naar alle pagina's kopiëren"
 
-#: apps/desktop/src/app/prepare/panel.rs:673
+#: apps/desktop/src/app/prepare/panel.rs:677
 msgid "“{}” is on all {n} page."
 msgid_plural "“{}” is on all {n} pages."
 msgstr[0] "‘{}’ staat op alle {n} pagina."
 msgstr[1] "‘{}’ staat op alle {n} pagina's."
 
-#: apps/desktop/src/app/prepare/panel.rs:685
+#: apps/desktop/src/app/prepare/panel.rs:689
 msgid "Select two or more fields first."
 msgstr "Selecteer eerst twee of meer velden."
 
-#: apps/desktop/src/app/prepare/panel.rs:690
+#: apps/desktop/src/app/prepare/panel.rs:694
 msgid "Align fields"
 msgstr "Velden uitlijnen"
 
-#: apps/desktop/src/app/prepare/panel.rs:695
+#: apps/desktop/src/app/prepare/panel.rs:699
 msgid "Distribute fields"
 msgstr "Velden verdelen"
 
-#: apps/desktop/src/app/prepare/panel.rs:699
+#: apps/desktop/src/app/prepare/panel.rs:703
 msgid "Size fields"
 msgstr "Grootte van velden aanpassen"
 
-#: apps/desktop/src/app/prepare/panel.rs:709
+#: apps/desktop/src/app/prepare/panel.rs:713
 msgid "The fields are already like that."
 msgstr "De velden zijn al zo."
 
-#: apps/desktop/src/app/prepare/panel.rs:732
+#: apps/desktop/src/app/prepare/panel.rs:736
 msgid "There is no field “{}”."
 msgstr "Er is geen veld ‘{}’."
 
-#: apps/desktop/src/app/prepare/panel.rs:767
-#: apps/desktop/src/app/prepare/panel.rs:800
+#: apps/desktop/src/app/prepare/panel.rs:771
+#: apps/desktop/src/app/prepare/panel.rs:804
 msgid "Change tab order"
 msgstr "Tabvolgorde wijzigen"
 
-#: apps/desktop/src/app/prepare/panel.rs:772
+#: apps/desktop/src/app/prepare/panel.rs:776
 msgid "Tab order changed."
 msgstr "Tabvolgorde gewijzigd."
 
-#: apps/desktop/src/app/prepare/panel.rs:785
+#: apps/desktop/src/app/prepare/panel.rs:789
 msgid "Pick a field in the tab order list first."
 msgstr "Kies eerst een veld in de lijst met de tabvolgorde."
 
-#: apps/desktop/src/app/prepare/panel.rs:805
+#: apps/desktop/src/app/prepare/panel.rs:809
 msgid "Moved to place {} in the tab order."
 msgstr "Verplaatst naar positie {} in de tabvolgorde."
 
-#: apps/desktop/src/app/prepare/panel.rs:814
+#: apps/desktop/src/app/prepare/panel.rs:818
 msgid "No fields found: the pages have no lines, boxes or check boxes to fill in."
 msgstr "Geen velden gevonden: de pagina's hebben geen lijnen, vakken of selectievakjes om in te vullen."
 
-#: apps/desktop/src/app/prepare/panel.rs:817
+#: apps/desktop/src/app/prepare/panel.rs:821
 msgid "Found {n} field. Accept it, or click it on the page."
 msgid_plural "Found {n} fields. Accept them all, or pick some."
 msgstr[0] "{n} veld gevonden. Accepteer het of klik erop op de pagina."
 msgstr[1] "{n} velden gevonden. Accepteer ze allemaal of kies er enkele."
 
-#: apps/desktop/src/app/prepare/panel.rs:839
+#: apps/desktop/src/app/prepare/panel.rs:843
 msgid "Suggested {} “{}”, page {}."
 msgstr "Voorgesteld: {} ‘{}’, pagina {}."
 
-#: apps/desktop/src/app/prepare/panel.rs:858
+#: apps/desktop/src/app/prepare/panel.rs:862
 msgid "Pick a suggested field first."
 msgstr "Kies eerst een voorgesteld veld."
 
-#: apps/desktop/src/app/prepare/panel.rs:866
+#: apps/desktop/src/app/prepare/panel.rs:870
 msgid "Add detected fields"
 msgstr "Gedetecteerde velden toevoegen"
 
-#: apps/desktop/src/app/prepare/panel.rs:891
+#: apps/desktop/src/app/prepare/panel.rs:895
 msgid "Added {n} detected field."
 msgid_plural "Added {n} detected fields."
 msgstr[0] "{n} gedetecteerd veld toegevoegd."
 msgstr[1] "{n} gedetecteerde velden toegevoegd."
 
-#: apps/desktop/src/app/prepare/panel.rs:917
+#: apps/desktop/src/app/prepare/panel.rs:921
 msgid "Button icon"
 msgstr "Knoppictogram"
 
-#: apps/desktop/src/app/prepare/panel.rs:918 apps/desktop/src/app/stamps.rs:408
+#: apps/desktop/src/app/prepare/panel.rs:922 apps/desktop/src/app/stamps.rs:408
 #: apps/desktop/ui/optimize.slint:99
 msgid "Pictures"
 msgstr "Afbeeldingen"
 
-#: apps/desktop/src/app/prepare/panel.rs:939
+#: apps/desktop/src/app/prepare/panel.rs:943
 msgid "Cannot read the picture: {}."
 msgstr "Kan de afbeelding niet lezen: {}."
 
-#: apps/desktop/src/app/prepare/panel.rs:944
+#: apps/desktop/src/app/prepare/panel.rs:948
 msgid "Set button icon"
 msgstr "Knoppictogram instellen"
 
-#: apps/desktop/src/app/prepare/panel.rs:946
+#: apps/desktop/src/app/prepare/panel.rs:950
 msgid "Remove button icon"
 msgstr "Knoppictogram verwijderen"
 
-#: apps/desktop/src/app/prepare/panel.rs:957
+#: apps/desktop/src/app/prepare/panel.rs:961
 msgid "That picture cannot be used: {}."
 msgstr "Die afbeelding kan niet worden gebruikt: {}."
 
-#: apps/desktop/src/app/prepare/panel.rs:980
+#: apps/desktop/src/app/prepare/panel.rs:984
 msgid "The form is back to its default values."
 msgstr "Het formulier heeft weer de standaardwaarden."
 
-#: apps/desktop/src/app/prepare/panel.rs:984 apps/mobile/src/app/prepare.rs:231
+#: apps/desktop/src/app/prepare/panel.rs:988 apps/mobile/src/app/prepare.rs:231
 #: apps/mobile/ui/sheets.slint:758
 msgid "Clear form"
 msgstr "Formulier wissen"
 
-#: apps/desktop/src/app/prepare/panel.rs:985
+#: apps/desktop/src/app/prepare/panel.rs:989
 msgid "Every field is empty."
 msgstr "Elk veld is leeg."
 
-#: apps/desktop/src/app/prepare/panel.rs:989
-#: apps/desktop/src/app/prepare/panel.rs:1039
+#: apps/desktop/src/app/prepare/panel.rs:993
+#: apps/desktop/src/app/prepare/panel.rs:1043
 #: apps/mobile/src/app/prepare.rs:267
 msgid "Import form data"
 msgstr "Formuliergegevens importeren"
 
-#: apps/desktop/src/app/prepare/panel.rs:990 apps/desktop/ui/prepare.slint:469
+#: apps/desktop/src/app/prepare/panel.rs:994 apps/desktop/ui/prepare.slint:469
 #: apps/mobile/src/platform/host.rs:86
 msgid "Form data"
 msgstr "Formuliergegevens"
 
-#: apps/desktop/src/app/prepare/panel.rs:997
+#: apps/desktop/src/app/prepare/panel.rs:1001
 msgid "XFDF form data"
 msgstr "XFDF-formuliergegevens"
 
-#: apps/desktop/src/app/prepare/panel.rs:999
+#: apps/desktop/src/app/prepare/panel.rs:1003
 msgid "FDF form data"
 msgstr "FDF-formuliergegevens"
 
-#: apps/desktop/src/app/prepare/panel.rs:1004
+#: apps/desktop/src/app/prepare/panel.rs:1008
 msgid "Export form data"
 msgstr "Formuliergegevens exporteren"
 
-#: apps/desktop/src/app/prepare/panel.rs:1020
+#: apps/desktop/src/app/prepare/panel.rs:1024
 msgid "Exported the form data to {}."
 msgstr "De formuliergegevens zijn geëxporteerd naar {}."
 
-#: apps/desktop/src/app/prepare/panel.rs:1022
+#: apps/desktop/src/app/prepare/panel.rs:1026
 msgid "Could not export"
 msgstr "Kan niet exporteren"
 
-#: apps/desktop/src/app/prepare/panel.rs:1035
+#: apps/desktop/src/app/prepare/panel.rs:1039
 msgid "Could not import"
 msgstr "Kan niet importeren"
 
-#: apps/desktop/src/app/prepare/panel.rs:1051
+#: apps/desktop/src/app/prepare/panel.rs:1055
 msgid "Imported {n} value from {}"
 msgid_plural "Imported {n} values from {}"
 msgstr[0] "{n} waarde geïmporteerd uit {}"
 msgstr[1] "{n} waarden geïmporteerd uit {}"
 
-#: apps/desktop/src/app/prepare/panel.rs:1058
+#: apps/desktop/src/app/prepare/panel.rs:1062
 msgid "{} and {n} comment"
 msgid_plural "{} and {n} comments"
 msgstr[0] "{} en {n} opmerking"
 msgstr[1] "{} en {n} opmerkingen"
 
-#: apps/desktop/src/app/prepare/panel.rs:1066
+#: apps/desktop/src/app/prepare/panel.rs:1070
 msgid "{}; not in this form: {}"
 msgstr "{}; niet in dit formulier: {}"
 
-#: apps/desktop/src/app/prepare/panel.rs:1069
+#: apps/desktop/src/app/prepare/panel.rs:1073
 msgid "{}; refused: {}"
 msgstr "{}; geweigerd: {}"
 
@@ -1862,8 +1950,8 @@ msgstr[1] "{n} bladwijzers aan de inhoudsopgave toegevoegd. Sla op om ze in het 
 msgid "Could not change the outline"
 msgstr "Kan de inhoudsopgave niet wijzigen"
 
-#: apps/desktop/src/app/redaction.rs:39 apps/desktop/src/app/redaction.rs:388
-#: apps/desktop/src/app/redaction.rs:519
+#: apps/desktop/src/app/redaction.rs:39 apps/desktop/src/app/redaction.rs:399
+#: apps/desktop/src/app/redaction.rs:530
 msgid "This document's security settings do not allow redacting it."
 msgstr "De beveiligingsinstellingen van dit document staan redigeren niet toe."
 
@@ -1892,68 +1980,230 @@ msgid "That page is gone."
 msgstr "Die pagina bestaat niet meer."
 
 #. verb, on the button that searches the document
-#: apps/desktop/src/app/redaction.rs:360 apps/desktop/ui/redaction.slint:177
+#: apps/desktop/src/app/redaction.rs:371 apps/desktop/ui/redaction.slint:177
 #: crates/app-core/src/find.rs:442
 msgid "Searching…"
 msgstr "Zoeken…"
 
-#: apps/desktop/src/app/redaction.rs:370
+#: apps/desktop/src/app/redaction.rs:381
 msgid "No matches."
 msgstr "Geen overeenkomsten."
 
-#: apps/desktop/src/app/redaction.rs:371
+#: apps/desktop/src/app/redaction.rs:382
 msgid "{n} match."
 msgid_plural "{n} matches."
 msgstr[0] "{n} overeenkomst."
 msgstr[1] "{n} overeenkomsten."
 
-#: apps/desktop/src/app/redaction.rs:417
+#: apps/desktop/src/app/redaction.rs:428
 msgid "Save the redacted document"
 msgstr "Het geredigeerde document opslaan"
 
-#: apps/desktop/src/app/redaction.rs:455
+#: apps/desktop/src/app/redaction.rs:466
 msgid "{n} signature no longer applies to the redacted document."
 msgid_plural "{n} signatures no longer apply to the redacted document."
 msgstr[0] "{n} handtekening is niet meer geldig voor het geredigeerde document."
 msgstr[1] "{n} handtekeningen zijn niet meer geldig voor het geredigeerde document."
 
-#: apps/desktop/src/app/redaction.rs:462
+#: apps/desktop/src/app/redaction.rs:473
 msgid "Also removed: {}, {}, {}."
 msgstr "Ook verwijderd: {}, {}, {}."
 
-#: apps/desktop/src/app/redaction.rs:464
+#: apps/desktop/src/app/redaction.rs:475
 msgid "{n} metadata entry"
 msgid_plural "{n} metadata entries"
 msgstr[0] "{n} metagegeven"
 msgstr[1] "{n} metagegevens"
 
-#: apps/desktop/src/app/redaction.rs:469
+#: apps/desktop/src/app/redaction.rs:480
 msgid "{n} script"
 msgid_plural "{n} scripts"
 msgstr[0] "{n} script"
 msgstr[1] "{n} scripts"
 
-#: apps/desktop/src/app/redaction.rs:470
+#: apps/desktop/src/app/redaction.rs:481
 msgid "{n} attached file"
 msgid_plural "{n} attached files"
 msgstr[0] "{n} bijgevoegd bestand"
 msgstr[1] "{n} bijgevoegde bestanden"
 
-#: apps/desktop/src/app/redaction.rs:478
+#: apps/desktop/src/app/redaction.rs:489
 msgid "The shape of {n} removed character was taken out of the embedded fonts."
 msgid_plural "The shapes of {n} removed characters were taken out of the embedded fonts."
 msgstr[0] "De vorm van {n} verwijderd teken is uit de ingesloten lettertypen gehaald."
 msgstr[1] "De vormen van {n} verwijderde tekens zijn uit de ingesloten lettertypen gehaald."
 
-#: apps/desktop/src/app/redaction.rs:485
+#: apps/desktop/src/app/redaction.rs:496
 msgid "The redacted words were also replaced in {n} bookmark, link, metadata or other entry."
 msgid_plural "The redacted words were also replaced in {n} bookmark, link, metadata or other entries."
 msgstr[0] "De geredigeerde woorden zijn ook vervangen in {n} bladwijzer, koppeling, metagegeven of ander item."
 msgstr[1] "De geredigeerde woorden zijn ook vervangen in {n} bladwijzers, koppelingen, metagegevens of andere items."
 
-#: apps/desktop/src/app/redaction.rs:524
+#: apps/desktop/src/app/redaction.rs:535
 msgid "Redacting failed: {}."
 msgstr "Redigeren mislukt: {}."
+
+#: apps/desktop/src/app/sharing/clamd.rs:23
+msgid "The local scan was cancelled or reached its time limit."
+msgstr ""
+
+#: apps/desktop/src/app/sharing/clamd.rs:34
+msgid "ClamAV did not finish scanning this item."
+msgstr ""
+
+#: apps/desktop/src/app/sharing/clamd.rs:41
+msgid "Local ClamAV is unavailable. Start clamd and scan again."
+msgstr ""
+
+#: apps/desktop/src/app/sharing/clamd.rs:130
+msgid "ClamAV reported an encrypted item or a scan limit."
+msgstr ""
+
+#: apps/desktop/src/app/sharing/clamd.rs:138
+msgid "ClamAV returned an error or an unrecognized response."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:123
+msgid "Scanning attachments with local ClamAV…"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:125
+msgid "Inspecting the document…"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:150
+msgid "Attachment scan · {} flagged · {} with no match · {} skipped"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:197
+msgid "Review before sharing"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:198
+msgid "Other document details"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:199
+msgid "Document security alerts"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:213
+msgid "Show redaction"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:214
+msgid "Show link"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:215
+msgid "Show QR code"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:216
+msgid "Show comment"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:217
+msgid "Show field"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:218
+msgid "Show page"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:237
+msgid "Skipped checks"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:247
+msgid "Partial inspection"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:249
+msgid "Partial content review · showing {} of {} findings."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:255
+msgid "No matching entries found."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:257
+msgid "Showing {} of {} entries."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:259
+msgid "{n} finding needs a closer look."
+msgid_plural "{n} findings need a closer look."
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/desktop/src/app/sharing.rs:265
+msgid "{n} entry found."
+msgid_plural "{n} entries found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/desktop/src/app/sharing.rs:282
+msgid "Inspection incomplete. {}"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:353
+msgid "Area marked for redaction. Review the mark before applying it."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:373
+msgid "Cleaning this document requires permission to modify it."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:384
+msgid "Document metadata"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:387
+msgid "Scripts and external actions, including web links"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:390 apps/desktop/ui/sharing.slint:140
+msgid "Embedded files and attachment references"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:393
+msgid "Earlier revisions"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:396
+msgid "No entries matched the selected removal options."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:398
+msgid "Verified removal of the following categories: {}"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:408
+msgid "Save copy"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:417
+msgid "Cleaning and verifying the copy…"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:429
+msgid "That file already exists. Choose a new filename."
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:437
+msgid ""
+"Saved to {}.\n"
+"{}"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:442
+msgid "Copy saved"
+msgstr ""
+
+#: apps/desktop/src/app/sharing.rs:446
+msgid "The copy was not saved."
+msgstr ""
 
 #: apps/desktop/src/app/sign.rs:50 apps/mobile/src/app/sign.rs:100
 msgid "The signature library could not be opened: {}"
@@ -2448,7 +2698,7 @@ msgid "Download and install"
 msgstr "Downloaden en installeren"
 
 #. the verb, on the button that downloads an update
-#: apps/desktop/src/app/update.rs:172 apps/desktop/ui/extras.slint:33
+#: apps/desktop/src/app/update.rs:172 apps/desktop/ui/extras.slint:34
 #: apps/desktop/ui/ocr.slint:132 apps/mobile/src/app/live.rs:138
 #: apps/mobile/ui/main.slint:506
 msgid "Download"
@@ -2667,21 +2917,21 @@ msgstr "onbekend"
 msgid "{} could not start."
 msgstr ""
 
-#: apps/desktop/src/main.rs:294
+#: apps/desktop/src/main.rs:296
 msgid "Wrote {}"
 msgstr "{} geschreven"
 
-#: apps/desktop/src/main.rs:295
+#: apps/desktop/src/main.rs:297
 msgid "Wrote {n} file"
 msgid_plural "Wrote {n} files"
 msgstr[0] "{n} bestand geschreven"
 msgstr[1] "{n} bestanden geschreven"
 
-#: apps/desktop/src/main.rs:305
+#: apps/desktop/src/main.rs:307
 msgid "{} failed"
 msgstr "{} mislukt"
 
-#: apps/desktop/src/net.rs:39 apps/desktop/src/net.rs:46
+#: apps/desktop/src/net.rs:45 apps/desktop/src/net.rs:52
 msgid "this build of Pagebara has no network support"
 msgstr "deze versie van Pagebara heeft geen netwerkondersteuning"
 
@@ -2697,7 +2947,7 @@ msgstr "Een PDF-viewer en -editor voor iedereen. Uw documenten blijven op uw app
 msgid "Everything Amazynk makes, in one place."
 msgstr "Alles wat Amazynk maakt, op één plek."
 
-#: apps/desktop/ui/about.slint:139 apps/desktop/ui/palette.slint:83
+#: apps/desktop/ui/about.slint:139 apps/desktop/ui/palette.slint:87
 msgid "Join the community on Discord"
 msgstr "Word lid van de community op Discord"
 
@@ -2742,62 +2992,62 @@ msgstr "Kennisgevingen van derden"
 
 #. panel headings named after the tools, as on the toolbar
 #. a kind of difference between two documents: document properties
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/tool-row.slint:759
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/tool-row.slint:759
 #: apps/mobile/ui/prep-bar.slint:101 crates/compare/src/lib.rs:123
 msgid "Properties"
 msgstr "Eigenschappen"
 
 #. filter: show differences in document properties
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/compare.slint:246
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/compare.slint:246
 msgid "Document"
 msgstr "Document"
 
 #. noun, a kind of annotation
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/page-view.slint:635
-#: apps/desktop/ui/palette.slint:51 apps/desktop/ui/right-panel.slint:277
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/page-view.slint:635
+#: apps/desktop/ui/palette.slint:52 apps/desktop/ui/right-panel.slint:277
 #: apps/desktop/ui/tool-row.slint:326 apps/desktop/ui/tool-row.slint:343
 #: apps/mobile/ui/header.slint:26 apps/mobile/ui/main.slint:268
 #: crates/app-core/src/annots.rs:43
 msgid "Highlight"
 msgstr "Markeren"
 
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/palette.slint:52
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/palette.slint:53
 #: apps/desktop/ui/tool-row.slint:364 apps/mobile/ui/header.slint:35
 msgid "Draw"
 msgstr "Tekenen"
 
 #. verb, the tool for placing a handwritten signature
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/palette.slint:56
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/palette.slint:57
 #: apps/desktop/ui/tool-row.slint:486 apps/mobile/ui/header.slint:44
 #: crates/integration/src/catalog.rs:123
 msgid "Sign"
 msgstr "Ondertekenen"
 
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/palette.slint:55
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/palette.slint:56
 #: apps/desktop/ui/tool-row.slint:474
 msgid "Fill forms"
 msgstr "Formulier invullen"
 
 #. the tool that marks what to remove for good
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/palette.slint:62
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/palette.slint:66
 #: apps/desktop/ui/tool-row.slint:559
 msgid "Redact"
 msgstr "Redigeren"
 
 #. changing the text and images of the pages,
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/top-bar.slint:180
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/top-bar.slint:182
 #: apps/mobile/ui/header.slint:62
 msgid "Edit"
 msgstr "Bewerken"
 
-#: apps/desktop/ui/app.slint:272 apps/desktop/ui/palette.slint:57
+#: apps/desktop/ui/app.slint:275 apps/desktop/ui/palette.slint:58
 #: apps/desktop/ui/right-panel.slint:422 apps/desktop/ui/tool-row.slint:500
 #: apps/mobile/ui/prep-bar.slint:49 apps/mobile/ui/sheets.slint:718
 msgid "Prepare form"
 msgstr "Formulier voorbereiden"
 
 #: apps/desktop/ui/appearance-picker.slint:87
-#: apps/desktop/ui/settings.slint:159
+#: apps/desktop/ui/settings.slint:160
 msgid "Appearance"
 msgstr "Weergave"
 
@@ -2909,7 +3159,7 @@ msgid "Black"
 msgstr "Zwart"
 
 #: apps/desktop/ui/components/controls.slint:15
-#: apps/desktop/ui/components/tool-button.slint:140
+#: apps/desktop/ui/components/tool-button.slint:141
 #: apps/desktop/ui/print-dialog.slint:298
 #: apps/desktop/ui/print-dialog.slint:301
 #: apps/desktop/ui/print-dialog.slint:302 apps/desktop/ui/right-panel.slint:185
@@ -2923,7 +3173,7 @@ msgstr "Kleur"
 #: apps/desktop/ui/components/controls.slint:36
 #: apps/desktop/ui/components/controls.slint:105
 #: apps/desktop/ui/components/controls.slint:142
-#: apps/desktop/ui/components/tool-button.slint:154
+#: apps/desktop/ui/components/tool-button.slint:155
 #: apps/desktop/ui/redaction.slint:55
 msgid "No fill"
 msgstr "Geen opvulling"
@@ -2940,7 +3190,7 @@ msgstr "Sneltoets {}"
 msgid "Not valid"
 msgstr "Ongeldig"
 
-#: apps/desktop/ui/components/tool-button.slint:307
+#: apps/desktop/ui/components/tool-button.slint:308
 #: apps/desktop/ui/edit.slint:245 apps/desktop/ui/edit.slint:366
 #: apps/desktop/ui/prepare.slint:320 apps/desktop/ui/right-panel.slint:205
 #: apps/desktop/ui/right-panel.slint:362 apps/desktop/ui/stamps.slint:564
@@ -2949,8 +3199,8 @@ msgid "Font size"
 msgstr "Tekengrootte"
 
 #. on the font size button when the selected texts have different sizes
-#: apps/desktop/ui/components/tool-button.slint:326
-#: apps/desktop/ui/components/tool-button.slint:343
+#: apps/desktop/ui/components/tool-button.slint:327
+#: apps/desktop/ui/components/tool-button.slint:344
 #: apps/desktop/ui/edit.slint:177 apps/desktop/ui/reading.slint:315
 #: apps/desktop/ui/right-panel.slint:196 apps/desktop/ui/right-panel.slint:206
 #: apps/desktop/ui/right-panel.slint:331 apps/desktop/ui/right-panel.slint:363
@@ -2960,7 +3210,7 @@ msgid "{} pt"
 msgstr "{} pt"
 
 #. placeholder when the selected texts have different sizes
-#: apps/desktop/ui/components/tool-button.slint:326
+#: apps/desktop/ui/components/tool-button.slint:327
 #: apps/desktop/ui/edit.slint:139
 msgid "Mixed"
 msgstr "Gemengd"
@@ -3018,8 +3268,9 @@ msgstr "Resterende problemen"
 
 #: apps/desktop/ui/conformance.slint:158 apps/desktop/ui/conformance.slint:283
 #: apps/desktop/ui/dialogs.slint:272 apps/desktop/ui/dialogs.slint:566
-#: apps/desktop/ui/shortcuts.slint:160 apps/desktop/ui/stamps.slint:775
-#: apps/desktop/ui/vim-help.slint:97 apps/desktop/ui/vim-help.slint:194
+#: apps/desktop/ui/sharing.slint:147 apps/desktop/ui/shortcuts.slint:160
+#: apps/desktop/ui/stamps.slint:775 apps/desktop/ui/vim-help.slint:97
+#: apps/desktop/ui/vim-help.slint:194
 msgid "Close"
 msgstr "Sluiten"
 
@@ -3028,7 +3279,7 @@ msgstr "Sluiten"
 #: apps/desktop/ui/dialogs.slint:403 apps/desktop/ui/dialogs.slint:674
 #: apps/desktop/ui/dialogs.slint:715 apps/desktop/ui/dialogs.slint:775
 #: apps/desktop/ui/dialogs.slint:811 apps/desktop/ui/edit.slint:304
-#: apps/desktop/ui/extras.slint:41 apps/desktop/ui/library.slint:374
+#: apps/desktop/ui/extras.slint:42 apps/desktop/ui/library.slint:374
 #: apps/desktop/ui/ocr.slint:119 apps/desktop/ui/optimize.slint:239
 #: apps/desktop/ui/password-dialog.slint:131
 #: apps/desktop/ui/print-dialog.slint:401 apps/desktop/ui/redaction.slint:288
@@ -3054,8 +3305,8 @@ msgid "Back"
 msgstr "Terug"
 
 #: apps/desktop/ui/conformance.slint:184 apps/desktop/ui/optimize.slint:245
-#: apps/desktop/ui/palette.slint:46 apps/desktop/ui/stamps.slint:372
-#: apps/desktop/ui/top-bar.slint:352
+#: apps/desktop/ui/palette.slint:47 apps/desktop/ui/stamps.slint:372
+#: apps/desktop/ui/top-bar.slint:357
 msgid "Save as…"
 msgstr "Opslaan als…"
 
@@ -3072,7 +3323,7 @@ msgstr "Alternatieve tekst voor {}"
 msgid "Set"
 msgstr "Instellen"
 
-#: apps/desktop/ui/conformance.slint:216 apps/desktop/ui/palette.slint:67
+#: apps/desktop/ui/conformance.slint:216 apps/desktop/ui/palette.slint:71
 msgid "Accessibility check"
 msgstr "Toegankelijkheidscontrole"
 
@@ -3111,7 +3362,7 @@ msgstr[0] "{n} automatisch corrigeren"
 msgstr[1] "{n} automatisch corrigeren"
 
 #: apps/desktop/ui/dialogs.slint:60 apps/desktop/ui/tabs.slint:66
-#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:281
+#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:286
 msgid "Unsaved changes"
 msgstr "Niet-opgeslagen wijzigingen"
 
@@ -3124,8 +3375,8 @@ msgid "Don't save"
 msgstr "Niet opslaan"
 
 #. verb, on the button that saves the document
-#: apps/desktop/ui/dialogs.slint:84 apps/desktop/ui/palette.slint:45
-#: apps/desktop/ui/top-bar.slint:505 apps/desktop/ui/vim-bindings.slint:76
+#: apps/desktop/ui/dialogs.slint:84 apps/desktop/ui/palette.slint:46
+#: apps/desktop/ui/top-bar.slint:527 apps/desktop/ui/vim-bindings.slint:76
 #: apps/mobile/ui/sheets.slint:320
 msgid "Save"
 msgstr "Opslaan"
@@ -3176,7 +3427,7 @@ msgstr "Afdrukken"
 msgid "Copying text"
 msgstr "Tekst kopiëren"
 
-#: apps/desktop/ui/dialogs.slint:172 apps/desktop/ui/settings.slint:97
+#: apps/desktop/ui/dialogs.slint:172 apps/desktop/ui/settings.slint:98
 msgid "Editing"
 msgstr "Bewerken"
 
@@ -3189,8 +3440,8 @@ msgid "Changing pages"
 msgstr "Pagina's wijzigen"
 
 #: apps/desktop/ui/dialogs.slint:232 apps/desktop/ui/dialogs.slint:235
-#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/right-panel.slint:261
-#: apps/desktop/ui/top-bar.slint:378
+#: apps/desktop/ui/palette.slint:50 apps/desktop/ui/right-panel.slint:261
+#: apps/desktop/ui/top-bar.slint:383
 msgid "Document properties"
 msgstr "Documenteigenschappen"
 
@@ -3291,7 +3542,7 @@ msgid "Show whole page"
 msgstr "Hele pagina tonen"
 
 #: apps/desktop/ui/dialogs.slint:421 apps/desktop/ui/dialogs.slint:424
-#: apps/desktop/ui/settings.slint:236 apps/desktop/ui/settings.slint:241
+#: apps/desktop/ui/settings.slint:237 apps/desktop/ui/settings.slint:242
 msgid "System integration"
 msgstr "Systeemintegratie"
 
@@ -3308,9 +3559,10 @@ msgid "Remove all system integration"
 msgstr "Alle systeemintegratie verwijderen"
 
 #: apps/desktop/ui/dialogs.slint:528 apps/desktop/ui/edit.slint:274
-#: apps/desktop/ui/settings.slint:271 apps/desktop/ui/signing.slint:688
-#: apps/desktop/ui/tool-row.slint:635 apps/mobile/ui/edit-bar.slint:374
-#: apps/mobile/ui/prep-bar.slint:134 apps/mobile/ui/sheets.slint:587
+#: apps/desktop/ui/settings.slint:281 apps/desktop/ui/sharing.slint:97
+#: apps/desktop/ui/signing.slint:688 apps/desktop/ui/tool-row.slint:635
+#: apps/mobile/ui/edit-bar.slint:374 apps/mobile/ui/prep-bar.slint:134
+#: apps/mobile/ui/sheets.slint:587
 msgid "Done"
 msgstr "Gereed"
 
@@ -3382,8 +3634,8 @@ msgid "Open link"
 msgstr "Koppeling openen"
 
 #: apps/desktop/ui/dialogs.slint:694
-msgid "Open this link?"
-msgstr "Deze koppeling openen?"
+msgid "Open {}?"
+msgstr ""
 
 #: apps/desktop/ui/dialogs.slint:697
 msgid "It opens in your web browser:"
@@ -3583,11 +3835,11 @@ msgstr "Dupliceren"
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: apps/desktop/ui/extras.slint:22 apps/mobile/ui/main.slint:491
+#: apps/desktop/ui/extras.slint:23 apps/mobile/ui/main.slint:491
 msgid "Downloading the dictionary… {}%"
 msgstr "Woordenboek downloaden… {}%"
 
-#: apps/desktop/ui/extras.slint:41 apps/desktop/ui/ocr.slint:53
+#: apps/desktop/ui/extras.slint:42 apps/desktop/ui/ocr.slint:53
 #: apps/desktop/ui/welcome.slint:86 apps/mobile/ui/main.slint:500
 #: apps/mobile/ui/main.slint:581
 msgid "Not now"
@@ -3625,7 +3877,7 @@ msgid "Add folder…"
 msgstr "Map toevoegen…"
 
 #: apps/desktop/ui/library.slint:242 apps/desktop/ui/library.slint:356
-#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/shortcuts.slint:50
+#: apps/desktop/ui/palette.slint:45 apps/desktop/ui/shortcuts.slint:50
 #: apps/desktop/ui/welcome.slint:42
 msgid "Library"
 msgstr "Bibliotheek"
@@ -3676,7 +3928,7 @@ msgstr "Geen overeenkomsten"
 msgid "Status: {}"
 msgstr "Status: {}"
 
-#: apps/desktop/ui/ocr.slint:45 apps/desktop/ui/palette.slint:60
+#: apps/desktop/ui/ocr.slint:45 apps/desktop/ui/palette.slint:61
 msgid "Recognize text…"
 msgstr "Tekst herkennen…"
 
@@ -3926,7 +4178,7 @@ msgstr "Paginatekst"
 msgid "Escape finishes editing"
 msgstr "Esc rondt bewerken af"
 
-#: apps/desktop/ui/page-view.slint:810 apps/desktop/ui/palette.slint:53
+#: apps/desktop/ui/page-view.slint:810 apps/desktop/ui/palette.slint:54
 #: apps/desktop/ui/right-panel.slint:352 apps/desktop/ui/tool-row.slint:403
 #: crates/app-core/src/annots.rs:33
 msgid "Text box"
@@ -3952,153 +4204,172 @@ msgstr "Bestand"
 msgid "Tools"
 msgstr "Gereedschappen"
 
-#: apps/desktop/ui/palette.slint:37
+#: apps/desktop/ui/palette.slint:37 crates/app-core/src/session/info.rs:78
+msgid "Security"
+msgstr "Beveiliging"
+
+#: apps/desktop/ui/palette.slint:38
 msgid "Protect and sign"
 msgstr "Beveiligen en ondertekenen"
 
-#: apps/desktop/ui/palette.slint:38
+#: apps/desktop/ui/palette.slint:39
 msgid "Output tools"
 msgstr "Uitvoergereedschappen"
 
 #. the groups of tools, in the toolbar: looking at the document,
-#: apps/desktop/ui/palette.slint:39 apps/desktop/ui/top-bar.slint:174
+#: apps/desktop/ui/palette.slint:40 apps/desktop/ui/top-bar.slint:176
 msgid "View"
 msgstr "Weergave"
 
-#: apps/desktop/ui/palette.slint:43 apps/desktop/ui/top-bar.slint:332
+#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/top-bar.slint:337
 msgid "Open…"
 msgstr "Openen…"
 
-#: apps/desktop/ui/palette.slint:47 apps/desktop/ui/top-bar.slint:361
+#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:366
 msgid "Save a smaller copy…"
 msgstr "Kleinere kopie opslaan…"
 
-#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:369
+#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/top-bar.slint:374
 msgid "Print…"
 msgstr "Afdrukken…"
 
-#: apps/desktop/ui/palette.slint:50 apps/desktop/ui/top-bar.slint:387
-#: apps/desktop/ui/vim-bindings.slint:77 apps/mobile/ui/sheets.slint:366
+#: apps/desktop/ui/palette.slint:51 apps/desktop/ui/sharing.slint:95
+#: apps/desktop/ui/top-bar.slint:392 apps/desktop/ui/vim-bindings.slint:77
+#: apps/mobile/ui/sheets.slint:366
 msgid "Close document"
 msgstr "Document sluiten"
 
-#: apps/desktop/ui/palette.slint:58 apps/desktop/ui/tool-row.slint:522
+#: apps/desktop/ui/palette.slint:59 apps/desktop/ui/tool-row.slint:522
 msgid "Edit text and images"
 msgstr "Tekst en afbeeldingen bewerken"
 
-#: apps/desktop/ui/palette.slint:59
+#: apps/desktop/ui/palette.slint:60
 msgid "Organize pages"
 msgstr "Pagina's ordenen"
 
-#: apps/desktop/ui/palette.slint:61
+#: apps/desktop/ui/palette.slint:62 apps/desktop/ui/settings.slint:249
+#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:504
+msgid "Document security"
+msgstr "Documentbeveiliging"
+
+#: apps/desktop/ui/palette.slint:63 apps/desktop/ui/sharing.slint:85
+msgid "Scan this PDF"
+msgstr "Deze PDF scannen"
+
+#: apps/desktop/ui/palette.slint:64 apps/desktop/ui/sharing.slint:96
+#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:514
+msgid "Inspect before sharing"
+msgstr "Controleren vóór delen"
+
+#: apps/desktop/ui/palette.slint:65
 msgid "Protect…"
 msgstr "Beveiligen…"
 
-#: apps/desktop/ui/palette.slint:63 apps/desktop/ui/signing.slint:328
+#: apps/desktop/ui/palette.slint:67 apps/desktop/ui/signing.slint:328
 msgid "Signatures"
 msgstr "Handtekeningen"
 
-#: apps/desktop/ui/palette.slint:64 apps/desktop/ui/signing.slint:356
+#: apps/desktop/ui/palette.slint:68 apps/desktop/ui/signing.slint:356
 #: apps/desktop/ui/tool-row.slint:511
 msgid "Sign with a certificate…"
 msgstr "Ondertekenen met een certificaat…"
 
-#: apps/desktop/ui/palette.slint:65
+#: apps/desktop/ui/palette.slint:69
 msgid "Optimize…"
 msgstr "Optimaliseren…"
 
-#: apps/desktop/ui/palette.slint:66
+#: apps/desktop/ui/palette.slint:70
 msgid "Save as PDF/A…"
 msgstr "Opslaan als PDF/A…"
 
-#: apps/desktop/ui/palette.slint:68
+#: apps/desktop/ui/palette.slint:72
 msgid "Watermark…"
 msgstr "Watermerk…"
 
-#: apps/desktop/ui/palette.slint:69
+#: apps/desktop/ui/palette.slint:73
 msgid "Header and footer…"
 msgstr "Kop- en voettekst…"
 
-#: apps/desktop/ui/palette.slint:70
+#: apps/desktop/ui/palette.slint:74
 msgid "Bates numbering…"
 msgstr "Bates-nummering…"
 
-#: apps/desktop/ui/palette.slint:71
+#: apps/desktop/ui/palette.slint:75
 msgid "Flatten…"
 msgstr "Afvlakken…"
 
-#: apps/desktop/ui/palette.slint:72
+#: apps/desktop/ui/palette.slint:76
 msgid "Compare…"
 msgstr "Vergelijken…"
 
-#: apps/desktop/ui/palette.slint:73 apps/desktop/ui/reading.slint:184
+#: apps/desktop/ui/palette.slint:77 apps/desktop/ui/reading.slint:184
 #: apps/desktop/ui/reading.slint:229 apps/desktop/ui/reading.slint:300
 #: apps/desktop/ui/shortcuts.slint:69 apps/desktop/ui/tool-row.slint:253
 msgid "Reading view"
 msgstr "Leesweergave"
 
-#: apps/desktop/ui/palette.slint:74 apps/desktop/ui/read-aloud.slint:217
+#: apps/desktop/ui/palette.slint:78 apps/desktop/ui/read-aloud.slint:217
 #: apps/desktop/ui/shortcuts.slint:100 apps/desktop/ui/tool-row.slint:265
 msgid "Read aloud"
 msgstr "Voorlezen"
 
-#: apps/desktop/ui/palette.slint:75 apps/desktop/ui/reading.slint:193
+#: apps/desktop/ui/palette.slint:79 apps/desktop/ui/reading.slint:193
 #: apps/desktop/ui/shortcuts.slint:70 apps/desktop/ui/tool-row.slint:278
 msgid "Present"
 msgstr "Presenteren"
 
-#: apps/desktop/ui/palette.slint:76 apps/desktop/ui/reading.slint:211
+#: apps/desktop/ui/palette.slint:80 apps/desktop/ui/reading.slint:211
 #: apps/desktop/ui/reading.slint:544 apps/desktop/ui/reading.slint:553
 #: apps/desktop/ui/tool-row.slint:300
 msgid "Bookmarks"
 msgstr "Bladwijzers"
 
-#: apps/desktop/ui/palette.slint:77 apps/desktop/ui/top-bar.slint:254
+#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/top-bar.slint:259
 msgid "Show sidebar"
 msgstr "Zijbalk tonen"
 
 #. the side panel with the options of the tool or the properties of the selection
-#: apps/desktop/ui/palette.slint:78 apps/desktop/ui/top-bar.slint:518
+#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:540
 msgid "Inspector"
 msgstr "Inspector"
 
-#: apps/desktop/ui/palette.slint:79 apps/desktop/ui/top-bar.slint:491
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
 msgid "Switch to light mode"
 msgstr "Overschakelen naar lichte modus"
 
-#: apps/desktop/ui/palette.slint:79 apps/desktop/ui/top-bar.slint:491
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
 msgid "Switch to dark mode"
 msgstr "Overschakelen naar donkere modus"
 
-#: apps/desktop/ui/palette.slint:80
+#: apps/desktop/ui/palette.slint:84
 msgid "Turn vim keys off"
 msgstr "Vim-toetsen uitschakelen"
 
-#: apps/desktop/ui/palette.slint:80
+#: apps/desktop/ui/palette.slint:84
 msgid "Turn vim keys on"
 msgstr "Vim-toetsen inschakelen"
 
-#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/shortcuts.slint:22
+#: apps/desktop/ui/palette.slint:85 apps/desktop/ui/shortcuts.slint:22
 #: apps/desktop/ui/shortcuts.slint:111
 msgid "Keyboard shortcuts"
 msgstr "Sneltoetsen"
 
-#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/settings.slint:18
-#: apps/desktop/ui/settings.slint:33 apps/desktop/ui/settings.slint:85
+#: apps/desktop/ui/palette.slint:86 apps/desktop/ui/settings.slint:19
+#: apps/desktop/ui/settings.slint:34 apps/desktop/ui/settings.slint:86
 #: apps/desktop/ui/shortcuts.slint:48
 msgid "Settings"
 msgstr "Instellingen"
 
-#: apps/desktop/ui/palette.slint:237 apps/desktop/ui/palette.slint:287
-#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:481
+#: apps/desktop/ui/palette.slint:247 apps/desktop/ui/palette.slint:297
+#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:486
 msgid "All tools"
 msgstr "Alle gereedschappen"
 
-#: apps/desktop/ui/palette.slint:288 apps/desktop/ui/palette.slint:301
+#: apps/desktop/ui/palette.slint:298 apps/desktop/ui/palette.slint:311
 msgid "Search the tools and commands"
 msgstr "Zoek in de gereedschappen en opdrachten"
 
-#: apps/desktop/ui/palette.slint:315
+#: apps/desktop/ui/palette.slint:325
 msgid "Nothing matches “{}”."
 msgstr "Niets komt overeen met ‘{}’."
 
@@ -4738,7 +5009,7 @@ msgstr "Normaal"
 msgid "Sepia"
 msgstr "Sepia"
 
-#: apps/desktop/ui/reading.slint:174 apps/desktop/ui/settings.slint:163
+#: apps/desktop/ui/reading.slint:174 apps/desktop/ui/settings.slint:164
 #: apps/mobile/ui/sheets.slint:290
 msgid "High contrast"
 msgstr "Hoog contrast"
@@ -4887,7 +5158,7 @@ msgid "Text to redact"
 msgstr "Te redigeren tekst"
 
 #. accessible label of the search field
-#: apps/desktop/ui/redaction.slint:177 apps/desktop/ui/top-bar.slint:57
+#: apps/desktop/ui/redaction.slint:177 apps/desktop/ui/top-bar.slint:59
 #: apps/desktop/ui/vim-bindings.slint:39
 msgid "Find"
 msgstr "Zoeken"
@@ -4918,7 +5189,8 @@ msgid_plural "{n} areas are marked."
 msgstr[0] "{n} gebied is gemarkeerd."
 msgstr[1] "{n} gebieden zijn gemarkeerd."
 
-#: apps/desktop/ui/redaction.slint:254 apps/desktop/ui/tool-row.slint:582
+#: apps/desktop/ui/redaction.slint:254 apps/desktop/ui/sharing.slint:64
+#: apps/desktop/ui/tool-row.slint:582
 msgid "Apply redactions…"
 msgstr "Redacties toepassen…"
 
@@ -5082,75 +5354,159 @@ msgstr "{} · pagina {} · {}"
 msgid "{} · page {}"
 msgstr "{} · pagina {}"
 
-#: apps/desktop/ui/settings.slint:96
+#: apps/desktop/ui/settings.slint:97
 msgid "General"
 msgstr "Algemeen"
 
-#: apps/desktop/ui/settings.slint:98
+#: apps/desktop/ui/settings.slint:99
 msgid "System"
 msgstr "Systeem"
 
-#: apps/desktop/ui/settings.slint:99
+#: apps/desktop/ui/settings.slint:100
 msgid "About"
 msgstr "Over"
 
-#: apps/desktop/ui/settings.slint:169 apps/desktop/ui/settings.slint:171
+#: apps/desktop/ui/settings.slint:170 apps/desktop/ui/settings.slint:172
 msgid "Text size"
 msgstr "Tekstgrootte"
 
-#: apps/desktop/ui/settings.slint:179 apps/desktop/ui/settings.slint:182
+#: apps/desktop/ui/settings.slint:180 apps/desktop/ui/settings.slint:183
 msgid "Motion"
 msgstr "Beweging"
 
-#: apps/desktop/ui/settings.slint:183
+#: apps/desktop/ui/settings.slint:184
 msgid "Reduce motion"
 msgstr "Beweging beperken"
 
-#: apps/desktop/ui/settings.slint:183
+#: apps/desktop/ui/settings.slint:184
 msgid "Smooth scrolling"
 msgstr "Vloeiend scrollen"
 
-#: apps/desktop/ui/settings.slint:190 apps/desktop/ui/settings.slint:193
+#: apps/desktop/ui/settings.slint:191 apps/desktop/ui/settings.slint:194
 #: apps/mobile/ui/main.slint:405
 msgid "Language"
 msgstr "Taal"
 
-#: apps/desktop/ui/settings.slint:205
+#: apps/desktop/ui/settings.slint:206
 msgid "Your name, shown on comments and highlights"
 msgstr "Uw naam, getoond bij opmerkingen en markeringen"
 
-#: apps/desktop/ui/settings.slint:208 apps/desktop/ui/signing.slint:583
+#: apps/desktop/ui/settings.slint:209 apps/desktop/ui/signing.slint:583
 msgid "Your name"
 msgstr "Uw naam"
 
-#: apps/desktop/ui/settings.slint:209
+#: apps/desktop/ui/settings.slint:210
 msgid "Author name"
 msgstr "Naam van auteur"
 
-#: apps/desktop/ui/settings.slint:215
+#: apps/desktop/ui/settings.slint:216
 msgid "Check spelling as you type"
 msgstr "Spelling controleren tijdens het typen"
 
 #. "vim" is the text editor; the keys are typed as shown
-#: apps/desktop/ui/settings.slint:222
+#: apps/desktop/ui/settings.slint:223
 msgid "Vim keys over the pages (h j k l, gg, /, :)"
 msgstr ""
 
-#: apps/desktop/ui/settings.slint:240
+#: apps/desktop/ui/settings.slint:241
 msgid "Manage…"
 msgstr "Beheren…"
 
-#: apps/desktop/ui/settings.slint:248
+#: apps/desktop/ui/settings.slint:251 apps/desktop/ui/sharing.slint:90
+msgid "Scan PDFs with local ClamAV before opening"
+msgstr ""
+
+#: apps/desktop/ui/settings.slint:255
+msgid "Requires a local ClamAV service. A signature match blocks the file before parsing."
+msgstr ""
+
+#: apps/desktop/ui/settings.slint:258
 msgid "Updates"
 msgstr "Updates"
 
-#: apps/desktop/ui/settings.slint:250
+#: apps/desktop/ui/settings.slint:260
 msgid "Check for updates automatically"
 msgstr "Automatisch controleren op updates"
 
-#: apps/desktop/ui/settings.slint:257
+#: apps/desktop/ui/settings.slint:267
 msgid "Check now"
 msgstr "Nu controleren"
+
+#: apps/desktop/ui/sharing.slint:47
+msgid "Review security"
+msgstr "Beveiliging controleren"
+
+#: apps/desktop/ui/sharing.slint:48
+msgid "Dismiss alert"
+msgstr "Melding sluiten"
+
+#: apps/desktop/ui/sharing.slint:59
+msgid "Back to findings"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:63
+msgid "Mark this area"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:82
+msgid "Security check incomplete. {}"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:83
+msgid "Malware scan"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:87
+msgid "ClamAV scans the saved PDF on this device. The password may prevent it from checking the contents."
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:88
+msgid "ClamAV scans the last saved version of this PDF on this device."
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:131
+msgid "Scan attachments again"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:131
+msgid "Scan attachments for malware"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:133
+msgid "Use a local ClamAV service to check attachment contents."
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:136
+msgid "Digital signatures will be invalid in the saved copy."
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:137
+msgid "Remove from the copy"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:138
+msgid "Document metadata and private application data"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:139
+msgid "Scripts, automatic actions and links to websites or files"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:141
+msgid "Saving also removes earlier revisions. Page text, comments, form values and QR images stay in the copy."
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:145
+msgid "Copy report"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:146
+msgid "Redact and sanitize…"
+msgstr ""
+
+#: apps/desktop/ui/sharing.slint:149
+msgid "Save copy…"
+msgstr ""
 
 #: apps/desktop/ui/shortcuts.slint:27
 msgid "Moving around"
@@ -5225,24 +5581,24 @@ msgid "Fit page, actual size, fit width"
 msgstr "Volledige pagina, werkelijke grootte, paginabreedte"
 
 #. placeholder of the search field in the toolbar
-#: apps/desktop/ui/shortcuts.slint:61 apps/desktop/ui/top-bar.slint:149
-#: apps/desktop/ui/top-bar.slint:471 apps/mobile/ui/header.slint:136
+#: apps/desktop/ui/shortcuts.slint:61 apps/desktop/ui/top-bar.slint:151
+#: apps/desktop/ui/top-bar.slint:476 apps/mobile/ui/header.slint:136
 #: apps/mobile/ui/header.slint:195
 msgid "Search"
 msgstr "Zoeken"
 
-#: apps/desktop/ui/shortcuts.slint:62 apps/desktop/ui/top-bar.slint:119
+#: apps/desktop/ui/shortcuts.slint:62 apps/desktop/ui/top-bar.slint:121
 #: apps/desktop/ui/vim-bindings.slint:41 apps/desktop/ui/vim-bindings.slint:48
 #: apps/mobile/ui/header.slint:227
 msgid "Next match"
 msgstr "Volgende overeenkomst"
 
-#: apps/desktop/ui/shortcuts.slint:63 apps/desktop/ui/top-bar.slint:107
+#: apps/desktop/ui/shortcuts.slint:63 apps/desktop/ui/top-bar.slint:109
 #: apps/desktop/ui/vim-bindings.slint:48 apps/mobile/ui/header.slint:219
 msgid "Previous match"
 msgstr "Vorige overeenkomst"
 
-#: apps/desktop/ui/shortcuts.slint:64 apps/desktop/ui/top-bar.slint:59
+#: apps/desktop/ui/shortcuts.slint:64 apps/desktop/ui/top-bar.slint:61
 msgid "Browse matches from the Find field"
 msgstr "Door de resultaten bladeren vanuit het zoekveld"
 
@@ -6118,7 +6474,7 @@ msgid "Switch document"
 msgstr "Van document wisselen"
 
 #. after the document's name in the toolbar: it has unsaved changes
-#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:310
+#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:315
 msgid "Edited"
 msgstr "Bewerkt"
 
@@ -6248,35 +6604,35 @@ msgstr "Uitzoomen"
 msgid "Zoom in"
 msgstr "Inzoomen"
 
-#: apps/desktop/ui/top-bar.slint:32 apps/desktop/ui/top-bar.slint:58
+#: apps/desktop/ui/top-bar.slint:34 apps/desktop/ui/top-bar.slint:60
 msgid "Find in document"
 msgstr "Zoeken in document"
 
-#: apps/desktop/ui/top-bar.slint:131 apps/mobile/ui/header.slint:163
+#: apps/desktop/ui/top-bar.slint:133 apps/mobile/ui/header.slint:163
 msgid "Close search"
 msgstr "Zoeken sluiten"
 
 #. marking it up (highlights, drawings, notes),
-#: apps/desktop/ui/top-bar.slint:176
+#: apps/desktop/ui/top-bar.slint:178
 msgid "Annotate"
 msgstr "Annoteren"
 
 #. filling in forms and signing,
-#: apps/desktop/ui/top-bar.slint:178
+#: apps/desktop/ui/top-bar.slint:180
 msgid "Fill & Sign"
 msgstr "Invullen en ondertekenen"
 
 #. and moving, rotating and removing pages
-#: apps/desktop/ui/top-bar.slint:182
+#: apps/desktop/ui/top-bar.slint:184
 msgid "Organize"
 msgstr "Ordenen"
 
-#: apps/desktop/ui/top-bar.slint:210
+#: apps/desktop/ui/top-bar.slint:215
 msgid "Toolbar"
 msgstr "Werkbalk"
 
 #. name of the switch between the groups of tools (View, Annotate, …)
-#: apps/desktop/ui/top-bar.slint:415 apps/desktop/ui/top-bar.slint:431
+#: apps/desktop/ui/top-bar.slint:420 apps/desktop/ui/top-bar.slint:436
 msgid "Mode"
 msgstr "Modus"
 
@@ -7554,7 +7910,7 @@ msgstr "bytebereik is ongeldig"
 msgid "Signature: checking…"
 msgstr "Handtekening: controleren…"
 
-#: crates/app-core/src/library.rs:273
+#: crates/app-core/src/library.rs:289
 msgid "needs a password"
 msgstr "vereist een wachtwoord"
 
@@ -7955,10 +8311,6 @@ msgstr "PDF-versie"
 msgid "Page size"
 msgstr "Paginagrootte"
 
-#: crates/app-core/src/session/info.rs:78
-msgid "Security"
-msgstr "Beveiliging"
-
 #. a document property: what the document's protection allows
 #: crates/app-core/src/session/info.rs:80
 msgid "Allowed"
@@ -8054,6 +8406,511 @@ msgstr "{} × {} mm"
 #: crates/app-core/src/session/save.rs:58
 msgid "The document could not be saved: {}"
 msgstr "Het document kan niet worden opgeslagen: {}"
+
+#: crates/app-core/src/sharing/review/attachments.rs:19
+msgid "Document permissions restrict attachment-content inspection."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:56
+#: crates/app-core/src/sharing/review/attachments.rs:141
+#: crates/app-core/src/sharing/review/attachments.rs:205
+#: crates/app-core/src/sharing/review/attachments.rs:211
+#: crates/app-core/src/sharing/review/attachments.rs:217
+msgid "Attachment {} · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:61
+msgid "Some attachment contents were not inspected. See attachment findings."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:71
+msgid "The attachment item or decoded-byte limit was reached."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:82
+msgid "Some embedded-file references were unreadable or exceeded the attachment limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:89
+msgid "object {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:96
+msgid "Embedded stream could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:100
+msgid "Encoded stream exceeds the size limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:112
+msgid "Stream is unsupported, damaged or exceeds the decoded-byte limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:134
+msgid "Some attachments could not be scanned. See the attachment list."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:167
+msgid "Detected type: {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:172
+msgid "Attachment {} · Filename extension differs from the detected file type."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:179
+msgid "Nested container reached the depth limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:187
+msgid "Nested PDF restricts inspection."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:194
+msgid "Nested PDF structure could only be read in part."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:198
+msgid "Nested PDF: {} structural findings."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:224
+msgid "Only the first eight structural findings per nested PDF are displayed."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:229
+msgid "Nested PDF requires a password."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:231
+msgid "Nested PDF could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:236
+msgid "This container format is identified only."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:238
+msgid "File type could not be identified."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:245
+msgid "ZIP directory could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:251
+msgid "ZIP member metadata could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:260
+msgid "Encrypted ZIP member was skipped."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:266
+msgid "ZIP member exceeds the size limit or is not a regular file."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:273
+msgid "ZIP member compression is unsupported or unreadable."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:283
+msgid "ZIP member is damaged or exceeds the decoded-byte limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:320
+msgid "UTF-8 text"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/attachments.rs:321
+msgid "Unrecognized"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:72
+msgid "Text under a dark rectangle can still be copied."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:73
+msgid "Text under a solid rectangle can still be copied."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:74
+msgid "Text beneath an image can still be copied."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:77
+#: crates/app-core/src/sharing/review/mod.rs:122
+msgid "Page {} · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:90
+msgid "Text under the dark rectangle on page {} will still be readable in the saved copy. Redact the text first to remove it."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:94
+msgid "Text under the solid rectangle on page {} will still be readable in the saved copy. Redact the text first to remove it."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:98
+msgid "Text beneath the image on page {} can still be copied from the saved file. Redact the text first to remove it."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:104
+msgid "The redaction mark on page {} is unapplied. Apply redactions to remove the marked content before saving a copy."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/mod.rs:237
+msgid "Content review was cancelled."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers/annotations.rs:35
+#: crates/app-core/src/sharing/review/pages/covers/annotations.rs:48
+msgid "Some annotation appearances exceeded the review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers.rs:202
+#: crates/app-core/src/sharing/review/pages/covers.rs:349
+msgid "Some drawing clips exceeded the overlay review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers.rs:251
+msgid "Some overlays exceeded the per-page review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers.rs:277
+msgid "Some complex fills exceeded the overlay review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers.rs:379
+msgid "Some letters exceeded the glyph outline review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages/covers.rs:404
+msgid "Invisible text is present; it may be an OCR layer."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:52
+msgid "Document permissions restrict page-text and QR inspection."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:61
+#: crates/app-core/src/sharing/review/pages.rs:65
+#: crates/app-core/src/sharing/review/pages.rs:69
+msgid "Some pages could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:77
+msgid "Some page resources exceeded the review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:91
+msgid "Page resources reference a layer hidden by default."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:100
+msgid "Some page content could not be inspected within the drawing limits."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:127
+msgid "Some page annotations exceeded the review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:148
+msgid "Comment or annotation text"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:156
+msgid "Annotation on a layer hidden by default"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:165
+msgid "Unapplied redaction mark"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:187
+msgid "Extractable text remains under a redaction mark."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:203
+msgid "Activating this form button opens {}."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:228
+msgid "Link text shows {} but the destination host is {}."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:250
+msgid "Only the first {} pages were reviewed."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:260
+msgid "Some document layers exceeded the review limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:278
+msgid "Layer hidden by default · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:320
+msgid "Form field contains a value"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:329
+msgid "XFA form data was not inspected."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:352
+msgid "Object {} · Form field contains a value; page not located."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:362
+msgid "Some form fields could not be inspected within the field limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:381
+msgid "Some text overlaps and link labels exceeded the comparison limit."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:441
+#: crates/app-core/src/sharing/review/pages.rs:445
+#: crates/app-core/src/sharing/review/pages.rs:450
+#: crates/app-core/src/sharing/review/pages.rs:470
+msgid "Some pages could not be rendered for QR inspection."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:456
+msgid "Some pages exceeded the QR image budget."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:485
+msgid "A QR candidate could not be decoded."
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:492
+msgid "QR code links to {}"
+msgstr ""
+
+#: crates/app-core/src/sharing/review/pages.rs:493
+msgid "QR code contains non-web data or a blocked address."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:90
+msgid "Object {} · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:117
+msgid "{} · When this PDF opens"
+msgstr "{} · Bij het openen van deze pdf"
+
+#: crates/app-core/src/sharing.rs:118
+msgid "{} · When you activate a form field"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:119
+msgid "{} · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:133 crates/app-core/src/sharing.rs:435
+msgid "JavaScript found"
+msgstr "JavaScript gevonden"
+
+#: crates/app-core/src/sharing.rs:134
+msgid "Automatic link blocked"
+msgstr "Automatisch openen van link geblokkeerd"
+
+#: crates/app-core/src/sharing.rs:188
+msgid "Web link to {}"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:189 crates/app-core/src/sharing.rs:192
+msgid "This link has an unsupported or unreadable address."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:193
+msgid "JavaScript action"
+msgstr "JavaScript-actie"
+
+#: crates/app-core/src/sharing.rs:194
+msgid "Link to another file"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:204
+msgid "Request to send form data to {}"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:208
+msgid "Request to send form data to a local or unrecognized address"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:211
+msgid "Request to load form data"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:212
+msgid "Media action"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:327
+msgid "Event actions"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:336
+msgid "When the page opens"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:338
+msgid "When you leave the page"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:340
+msgid "When you release the mouse or lift your finger"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:341
+msgid "When you press or tap"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:342
+msgid "When the pointer moves over the item"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:343
+msgid "When the pointer leaves the item"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:344
+msgid "When the item gets focus"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:345
+msgid "When focus leaves the item"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:346
+msgid "Before you close the PDF"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:347
+msgid "Before you save"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:348
+msgid "After you save"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:349
+msgid "Before you print"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:350
+msgid "After you print"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:351
+msgid "When you type in the field"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:352
+msgid "When the field value is checked"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:353
+msgid "When the field value is calculated"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:354
+msgid "When the field value is formatted"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:436
+msgid "This PDF lists document scripts."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:439
+msgid "Document scripts"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:443
+msgid "Attachment list"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:454
+msgid "Embedded file data"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:459
+msgid "An attachment name exceeded the inspection limit."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:489
+msgid "Check this attachment"
+msgstr "Controleer deze bijlage"
+
+#: crates/app-core/src/sharing.rs:490
+msgid "“{}” has a file extension used by programs or scripts."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:517
+msgid "Attached file"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:519
+msgid "Attached file · {}"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:522
+msgid "Attachment reference"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:528
+msgid "Metadata or private application data"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:532
+msgid "Digital signature entry"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:569 crates/app-core/src/sharing.rs:631
+msgid "One or more objects could not be read."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:571
+msgid "A resource dictionary is also used for a different purpose."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:598
+msgid "Document information"
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:600 crates/app-core/src/sharing.rs:610
+#: crates/app-core/src/sharing.rs:624 crates/app-core/src/sharing.rs:653
+msgid "Inspection reached its processing limit."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:606
+msgid "Inspection reached the object limit."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:669
+msgid "The file contains an earlier revision."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:672
+msgid "The document structure or revision history could not be fully read."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:767
+msgid "The owner password is required to clean this document."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:804 crates/app-core/src/sharing.rs:825
+msgid "The rewritten file failed verification. No copy was saved."
+msgstr ""
+
+#: crates/app-core/src/sharing.rs:812
+msgid "The rewritten file could not be opened for verification."
+msgstr ""
 
 #: crates/app-core/src/signing/keystore.rs:46
 msgid "key store"

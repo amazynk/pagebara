@@ -20,6 +20,7 @@ import { DocBanners, ExtraDialogs } from "extras.slint";
 import { SigningState, SignaturesPanel, SigCard, ChangeRow, TrustRow, StoreId } from "signing.slint";
 import { RedactState, HitRow } from "redaction.slint";
 import { OcrState } from "ocr.slint";
+import { SharingState, SharingBanner, SecurityBanner } from "sharing.slint";
 import { OptimizeState, SizeRow } from "optimize.slint";
 import { PdfaState, AccessState, IssueRow, ElementRow } from "conformance.slint";
 import { ReadingState, ReflowRow, ReflowPage, BookmarkRow, ReflowView, PresentationView, BookmarksPanel } from "reading.slint";
@@ -37,7 +38,7 @@ import { SpellState, SpellWord, SpellMenuState, SpellMenuLayer } from "spell-men
 export { Theme, ThemeColors, FocusNav, Keys, AppState, ViewState, Chrome, Mode, PageSlot, TileSlot, Thumb, GridRow, FindRow, OutlineRow, RecentFile, SidebarTab, OverlayItem, TabInfo, CommentRow, ReplyRow, SignatureRow, FieldRow, InfoRow, DialogKind, PageTextItem }
 export { SigningState, SigCard, ChangeRow, TrustRow, StoreId, RedactState, HitRow, OcrState }
 export { ReadingState, ReflowRow, ReflowPage, BookmarkRow, LibraryState, LibraryRow, LibraryFolder, PrintState, ReadAloudState, EditState }
-export { OptimizeState, PdfaState, AccessState, SizeRow, IssueRow, ElementRow }
+export { SharingState, OptimizeState, PdfaState, AccessState, SizeRow, IssueRow, ElementRow }
 export { ProState, CompareState, CompareRow, CompareMark, PrepState, PrepRow, SpellState, SpellWord, SpellMenuState }
 export { PaletteState, PaletteItem }
 
@@ -234,7 +235,9 @@ export component AppWindow inherits Window {
                 }
             }
             if AppState.mode != Mode.welcome: ToolRow { }
+            if AppState.mode == Mode.view && SharingState.security-alert != "" && SharingState.review-label == "" && AppState.dialog == DialogKind.none: SecurityBanner { }
             if AppState.mode == Mode.view: DocBanners { }
+            if AppState.mode == Mode.view && SharingState.review-label != "" && AppState.dialog == DialogKind.none: SharingBanner { }
 
             RowLayout {
                 vertical-stretch: 1;

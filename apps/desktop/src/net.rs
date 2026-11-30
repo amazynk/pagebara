@@ -22,6 +22,9 @@ fn read(resp: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<V
 /// POSTs `body` and returns the response body.
 #[cfg(feature = "network")]
 pub fn post(url: &str, content_type: &str, body: &[u8]) -> Result<Vec<u8>, String> {
+    if crate::script::record_external("POST", url) {
+        return Err("HTTP disabled for this script".into());
+    }
     read(
         ureq::post(url)
             .header("Content-Type", content_type)
@@ -31,6 +34,9 @@ pub fn post(url: &str, content_type: &str, body: &[u8]) -> Result<Vec<u8>, Strin
 
 #[cfg(feature = "network")]
 pub fn get(url: &str) -> Result<Vec<u8>, String> {
+    if crate::script::record_external("GET", url) {
+        return Err("HTTP disabled for this script".into());
+    }
     read(ureq::get(url).call())
 }
 

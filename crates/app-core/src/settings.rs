@@ -40,6 +40,8 @@ pub struct SystemSettings {
     pub report_recent: bool,
     /// Look for a new version once a day (only when the build has an update address).
     pub check_updates: bool,
+    /// Check the original PDF bytes with local ClamAV before opening a desktop tab.
+    pub scan_pdfs_on_open: bool,
     /// When updates were last looked for (seconds since 1970).
     pub last_update_check: u64,
     /// A version the user put off; automatic checks stay quiet about it.
@@ -74,6 +76,7 @@ impl Default for SystemSettings {
         SystemSettings {
             report_recent: true,
             check_updates: false,
+            scan_pdfs_on_open: false,
             last_update_check: 0,
             skipped_version: None,
             single_instance: true,

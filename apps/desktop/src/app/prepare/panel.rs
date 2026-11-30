@@ -305,8 +305,12 @@ pub fn sync(s: &mut State, ui: &AppWindow) {
                 },
                 |i| i + 3,
             ),
-            ButtonAction::Other => {
+            ButtonAction::JavaScript => {
                 actions.push(tr!("Script (kept)").into());
+                actions.len() - 1
+            }
+            ButtonAction::Other => {
+                actions.push(tr!("Other action (kept)").into());
                 actions.len() - 1
             }
         };

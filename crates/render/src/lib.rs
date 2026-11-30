@@ -21,6 +21,7 @@
 #![feature(portable_simd)]
 
 mod annots;
+pub mod background;
 mod cache;
 mod canvas;
 pub mod color;
@@ -54,6 +55,7 @@ use list::Prepared;
 use raster::IRect;
 use text::{FontCache, FontKey, GlyphCache};
 
+pub use annots::normal_appearance;
 pub use text::{DefaultGlyphs, GlyphOutlines, GlyphSource, Outline};
 
 /// A rectangle of device pixels of the displayed (rotated) page at some scale, from its
@@ -180,6 +182,7 @@ pub enum RenderError {
         expected: usize,
         got: usize,
     },
+    BackgroundLimit,
     Cancelled,
 }
 
@@ -189,6 +192,9 @@ impl std::fmt::Display for RenderError {
             RenderError::NoSuchPage(i) => write!(f, "no page {i}"),
             RenderError::BufferSize { expected, got } => {
                 write!(f, "buffer is {got} bytes, expected {expected}")
+            }
+            RenderError::BackgroundLimit => {
+                f.write_str("page exceeds the background processing limit or could not be decoded")
             }
             RenderError::Cancelled => f.write_str("cancelled"),
         }
@@ -276,6 +282,7 @@ enum ListKey {
 type Slot = Arc<OnceLock<Option<Arc<Prepared>>>>;
 
 pub(crate) struct Inner {
+    background: bool,
     pub doc: Document,
     pages: PageTree,
     pub gray: Arc<Cs>,
@@ -304,9 +311,26 @@ impl Renderer {
 
     /// A renderer with explicit cache budgets and glyph source.
     pub fn with_options(doc: Document, limits: Limits, glyphs: Arc<dyn GlyphSource>) -> Self {
+        Self::build(doc, limits, glyphs, false)
+    }
+
+    /// A renderer used exclusively for file-manager or library previews. A skipped
+    /// page cannot leave a partial display list in the interactive viewer's cache.
+    pub fn for_background(doc: Document) -> Self {
+        let limits = Limits::for_memory(0);
+        Self::build(doc, limits, Arc::new(DefaultGlyphs), true)
+    }
+
+    fn build(
+        doc: Document,
+        limits: Limits,
+        glyphs: Arc<dyn GlyphSource>,
+        background: bool,
+    ) -> Self {
         let pages = PageTree::open(&doc);
         Renderer {
             inner: Arc::new(Inner {
+                background,
                 doc,
                 pages,
                 gray: Arc::new(Cs::Gray),
@@ -397,6 +421,7 @@ impl Renderer {
 
 impl Inner {
     fn render(&self, page: usize, req: &RenderRequest<'_>) -> Result<Pixmap, RenderError> {
+        let _share = self.background.then(background::enter);
         let p = self.pages.page(page).ok_or(RenderError::NoSuchPage(page))?;
         let crop = Rect::new(
             p.crop_box.x0 as f32,
@@ -409,9 +434,13 @@ impl Inner {
         let base = page_matrix(crop, rotate, scale, req.rect.x, req.rect.y);
         let rect = IRect::new(0, 0, req.rect.w as i32, req.rect.h as i32);
         let bg = req.background.map_or([0; 4], premultiply);
-        let target = Pixmap::filled(rect, bg);
+
         let oc_hash = req.optional_content.map_or(0, hash_of);
         let list = self.page_list(page, p.r, req.optional_content, oc_hash);
+        if self.background && list.is_none() {
+            return Err(RenderError::BackgroundLimit);
+        }
+        let target = Pixmap::filled(rect, bg);
         let mut ctx = draw::Ctx::new(self, target, req.cancel);
         ctx.push_clip_rect(crop, &base);
         if let Some(l) = &list {
@@ -442,6 +471,14 @@ impl Inner {
         v
     }
 
+    fn interpreter(&self) -> Interpreter<'_> {
+        if self.background {
+            background::interpreter(&self.doc)
+        } else {
+            Interpreter::new(&self.doc)
+        }
+    }
+
     fn page_list(
         &self,
         page: usize,
@@ -457,8 +494,9 @@ impl Inner {
             let res = inherited(doc, d, b"Resources")
                 .and_then(|o| doc.resolve(&o).as_dict().cloned())
                 .unwrap_or_default();
-            let mut it = Interpreter::new(doc).with_optional_content(self.optional_content(oc));
-            Some(it.page(d, &res))
+            self.interpreter()
+                .with_optional_content(self.optional_content(oc))
+                .try_page(d, &res)
         })
     }
 
@@ -494,8 +532,7 @@ impl Inner {
         let build = || {
             let s = self.doc.resolve(o);
             let s = s.as_stream()?;
-            let mut it = Interpreter::new(&self.doc);
-            Some(it.form(s, &Dict::new(), ctm))
+            self.interpreter().try_form(s, &Dict::new(), ctm)
         };
         match o.as_objref() {
             Some(r) => self.list(ListKey::Form(r, draw::base_bits(&ctm)), build),
@@ -508,11 +545,9 @@ impl Inner {
         let build = || {
             let s = self.doc.resolve(o);
             let s = s.as_stream()?;
-            let data = self.doc.decode(s).ok()?.data;
             let res = self.doc.get_in(&s.dict, b"Resources");
             let res = res.as_dict().cloned().unwrap_or_default();
-            let mut it = Interpreter::new(&self.doc);
-            Some(it.content(&data, &res, Matrix::IDENTITY))
+            self.interpreter().stream_content(s, &res)
         };
         match o.as_objref() {
             Some(r) => self.list(ListKey::Pattern(r), build),
@@ -523,8 +558,7 @@ impl Inner {
     /// The glyph description of a Type 3 code.
     pub fn type3(&self, f: &FontRef, code: u32) -> Option<Arc<Prepared>> {
         self.list(ListKey::Type3(FontKey::of(f), code), || {
-            let mut it = Interpreter::new(&self.doc);
-            it.type3_glyph(&f.font, code, &Dict::new())
+            self.interpreter().type3_glyph(&f.font, code, &Dict::new())
         })
     }
 

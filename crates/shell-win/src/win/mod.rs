@@ -125,10 +125,11 @@ fn read_stream(s: &IStream) -> Result<Vec<u8>> {
         if n == 0 {
             return Ok(out);
         }
-        out.extend_from_slice(&buf[..(n as usize).min(buf.len())]);
-        if out.len() as u64 > MAX_FILE {
+        let chunk = &buf[..(n as usize).min(buf.len())];
+        if out.len() as u64 + chunk.len() as u64 > MAX_FILE {
             return Err(E_OUTOFMEMORY.into());
         }
+        out.extend_from_slice(chunk);
     }
 }
 
