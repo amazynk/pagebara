@@ -3251,7 +3251,7 @@ msgstr "戻る"
 
 #: apps/desktop/ui/conformance.slint:184 apps/desktop/ui/optimize.slint:245
 #: apps/desktop/ui/palette.slint:47 apps/desktop/ui/stamps.slint:372
-#: apps/desktop/ui/top-bar.slint:357
+#: apps/desktop/ui/top-bar.slint:363
 msgid "Save as…"
 msgstr "名前を付けて保存…"
 
@@ -3306,7 +3306,7 @@ msgid_plural "Fix {n} automatically"
 msgstr[0] "{n} 件を自動修正"
 
 #: apps/desktop/ui/dialogs.slint:60 apps/desktop/ui/tabs.slint:66
-#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:286
+#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:292
 msgid "Unsaved changes"
 msgstr "未保存の変更"
 
@@ -3320,7 +3320,7 @@ msgstr "保存しない"
 
 #. verb, on the button that saves the document
 #: apps/desktop/ui/dialogs.slint:84 apps/desktop/ui/palette.slint:46
-#: apps/desktop/ui/top-bar.slint:527 apps/desktop/ui/vim-bindings.slint:76
+#: apps/desktop/ui/top-bar.slint:533 apps/desktop/ui/vim-bindings.slint:76
 #: apps/mobile/ui/sheets.slint:320
 msgid "Save"
 msgstr "保存"
@@ -3385,7 +3385,7 @@ msgstr "ページの変更"
 
 #: apps/desktop/ui/dialogs.slint:232 apps/desktop/ui/dialogs.slint:235
 #: apps/desktop/ui/palette.slint:50 apps/desktop/ui/right-panel.slint:261
-#: apps/desktop/ui/top-bar.slint:383
+#: apps/desktop/ui/top-bar.slint:389
 msgid "Document properties"
 msgstr "文書のプロパティ"
 
@@ -4165,20 +4165,20 @@ msgstr "出力ツール"
 msgid "View"
 msgstr "表示"
 
-#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/top-bar.slint:337
+#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/top-bar.slint:343
 msgid "Open…"
 msgstr "開く…"
 
-#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:366
+#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:372
 msgid "Save a smaller copy…"
 msgstr "縮小したコピーを保存…"
 
-#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/top-bar.slint:374
+#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/top-bar.slint:380
 msgid "Print…"
 msgstr "印刷…"
 
 #: apps/desktop/ui/palette.slint:51 apps/desktop/ui/sharing.slint:95
-#: apps/desktop/ui/top-bar.slint:392 apps/desktop/ui/vim-bindings.slint:77
+#: apps/desktop/ui/top-bar.slint:398 apps/desktop/ui/vim-bindings.slint:77
 #: apps/mobile/ui/sheets.slint:366
 msgid "Close document"
 msgstr "文書を閉じる"
@@ -4192,7 +4192,7 @@ msgid "Organize pages"
 msgstr "ページを整理"
 
 #: apps/desktop/ui/palette.slint:62 apps/desktop/ui/settings.slint:249
-#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:504
+#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:510
 msgid "Document security"
 msgstr "文書のセキュリティ"
 
@@ -4201,7 +4201,7 @@ msgid "Scan this PDF"
 msgstr "このPDFをスキャン"
 
 #: apps/desktop/ui/palette.slint:64 apps/desktop/ui/sharing.slint:96
-#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:514
+#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:520
 msgid "Inspect before sharing"
 msgstr "共有前に確認"
 
@@ -4268,20 +4268,20 @@ msgstr "プレゼンテーション"
 msgid "Bookmarks"
 msgstr "しおり"
 
-#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/top-bar.slint:259
+#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/top-bar.slint:265
 msgid "Show sidebar"
 msgstr "サイドバーを表示"
 
 #. the side panel with the options of the tool or the properties of the selection
-#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:540
+#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:546
 msgid "Inspector"
 msgstr "インスペクタ"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
 msgid "Switch to light mode"
 msgstr "ライトモードに切り替え"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
 msgid "Switch to dark mode"
 msgstr "ダークモードに切り替え"
 
@@ -4305,7 +4305,7 @@ msgid "Settings"
 msgstr "設定"
 
 #: apps/desktop/ui/palette.slint:247 apps/desktop/ui/palette.slint:297
-#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:486
+#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:492
 msgid "All tools"
 msgstr "すべてのツール"
 
@@ -5524,7 +5524,7 @@ msgstr "ページに合わせる、実際のサイズ、幅に合わせる"
 
 #. placeholder of the search field in the toolbar
 #: apps/desktop/ui/shortcuts.slint:61 apps/desktop/ui/top-bar.slint:151
-#: apps/desktop/ui/top-bar.slint:476 apps/mobile/ui/header.slint:136
+#: apps/desktop/ui/top-bar.slint:482 apps/mobile/ui/header.slint:136
 #: apps/mobile/ui/header.slint:195
 msgid "Search"
 msgstr "検索"
@@ -6415,7 +6415,7 @@ msgid "Switch document"
 msgstr "文書を切り替え"
 
 #. after the document's name in the toolbar: it has unsaved changes
-#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:315
+#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:321
 msgid "Edited"
 msgstr "編集済み"
 
@@ -6566,12 +6566,12 @@ msgstr "入力と署名"
 msgid "Organize"
 msgstr "整理"
 
-#: apps/desktop/ui/top-bar.slint:215
+#: apps/desktop/ui/top-bar.slint:221
 msgid "Toolbar"
 msgstr "ツールバー"
 
 #. name of the switch between the groups of tools (View, Annotate, …)
-#: apps/desktop/ui/top-bar.slint:420 apps/desktop/ui/top-bar.slint:436
+#: apps/desktop/ui/top-bar.slint:426 apps/desktop/ui/top-bar.slint:442
 msgid "Mode"
 msgstr "モード"
 

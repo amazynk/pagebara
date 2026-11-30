@@ -186,16 +186,22 @@ export component TopBar inherits Rectangle {
     property <length> switch-width: m0.preferred-width + m1.preferred-width + m2.preferred-width + m3.preferred-width + m4.preferred-width + 5 * 22px + 4 * 2px + 6px;
     property <length> gap-start: Theme.rtl ? end.x + end.width : start.x + start.width;
     property <length> gap-end: Theme.rtl ? start.x : end.x;
-    // What the search field and the name can have; the switch and the buttons come first.
+    // Room for the document menu, mode switch, search, and both reviews.
     property <length> room: root.width - inset - 20px - cs - 8px - (2 * cs + 12px + save-btn.preferred-width + 8px);
-    // On compact windows both reviews keep their own buttons. Their names remain in the tooltips.
-    property <bool> review-labels: room >= switch-width + security.full-width + sharing.full-width + 210px;
+    // Tabs carry the document name themselves. A single document needs its file menu here.
+    property <length> menu-reserve: has-doc && !tabbed ? 70px : 0px;
+    property <length> gaps: 46px;
+    property <length> idle-search-width: 200px;
+    property <bool> review-labels: room - (security.full-width + sharing.full-width + 12px)
+        >= menu-reserve + gaps + switch-width + idle-search-width;
     property <length> spare: room - (has-doc ? security.width + sharing.width + 12px : 0px);
-    property <bool> search-wide: view && (AppState.find-visible || spare - switch-width - 60px >= 210px);
-    property <length> search-width: !search-wide ? cs : AppState.find-visible ? max(180px, min(300px, spare - 150px)) : 200px;
-    property <bool> segmented: spare - search-width - 6px - switch-width - 28px >= 0px;
-    property <length> name-room: spare - search-width - 6px - (segmented ? switch-width : 132px) - 40px;
-    property <bool> show-name: !tabbed && (!has-doc || name-room >= 70px);
+    property <length> compact-mode-width: 132px;
+    property <length> controls-room: spare - menu-reserve - gaps;
+    property <bool> search-wide: view && (AppState.find-visible || controls-room >= switch-width + idle-search-width);
+    property <length> search-width: !search-wide ? cs : AppState.find-visible
+        ? max(120px, min(300px, controls-room - compact-mode-width)) : idle-search-width;
+    property <bool> segmented: controls-room >= search-width + switch-width;
+    property <length> name-room: spare - gaps - search-width - (segmented ? switch-width : compact-mode-width);
     property <int> group: AppState.mode == Mode.organize ? 4 : Chrome.group;
 
     public function focus-search() {
@@ -275,8 +281,8 @@ export component TopBar inherits Rectangle {
         }
         // The document: its name, whether it has unsaved changes or is protected, and
         // the file's own commands.
-        if root.has-doc && root.show-name: Rectangle {
-            width: min(doc-row.preferred-width, max(70px, root.name-room));
+        if root.has-doc && !root.tabbed: Rectangle {
+            width: min(doc-row.preferred-width, max(root.menu-reserve, root.name-room));
             height: root.cs;
             doc := Pressable {
                 border-radius: Theme.radius-small;

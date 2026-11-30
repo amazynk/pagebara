@@ -31,6 +31,7 @@ All notable changes to Pagebara are listed here. The format follows
   and lets you close the document. Turn on local ClamAV scanning to block signature matches
   before a file opens.
 - **Document security** and **Inspect before sharing** are available beside Save.
+  In smaller windows their labels collapse to icons so the file menu stays within reach.
   Opening a PDF that asks to run JavaScript shows **JS action blocked**. The security
   report explains when the script was set to run.
   Dismissing the warning keeps a marked shield on that PDF. The **Security** command

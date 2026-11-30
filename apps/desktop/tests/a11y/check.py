@@ -253,6 +253,9 @@ def check_structure(app):
           f"the window is named after the document: {frame}")
     for lm in ["Toolbar", "Tools", "Sidebar", "Document pages"]:
         check(app.find(R.LANDMARK, lm) is not None, f"landmark {lm}")
+    for name in ["tagged.pdf", "Document security", "Inspect before sharing"]:
+        check(app.find(R.PUSH_BUTTON, name, within="Toolbar") is not None,
+              f"the toolbar exposes the file menu and both reviews: {name}")
     # One document: its tab bar shows only with a second one.
     for name in ["Mode", "Sidebar view"]:
         check(app.find(R.PAGE_TAB_LIST, name) is not None, f"tab list {name}")

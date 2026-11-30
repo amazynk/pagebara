@@ -3306,7 +3306,7 @@ msgstr "Zurück"
 
 #: apps/desktop/ui/conformance.slint:184 apps/desktop/ui/optimize.slint:245
 #: apps/desktop/ui/palette.slint:47 apps/desktop/ui/stamps.slint:372
-#: apps/desktop/ui/top-bar.slint:357
+#: apps/desktop/ui/top-bar.slint:363
 msgid "Save as…"
 msgstr "Speichern unter…"
 
@@ -3362,7 +3362,7 @@ msgstr[0] "{n} automatisch korrigieren"
 msgstr[1] "{n} automatisch korrigieren"
 
 #: apps/desktop/ui/dialogs.slint:60 apps/desktop/ui/tabs.slint:66
-#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:286
+#: apps/desktop/ui/tabs.slint:214 apps/desktop/ui/top-bar.slint:292
 msgid "Unsaved changes"
 msgstr "Nicht gespeicherte Änderungen"
 
@@ -3376,7 +3376,7 @@ msgstr "Nicht speichern"
 
 #. verb, on the button that saves the document
 #: apps/desktop/ui/dialogs.slint:84 apps/desktop/ui/palette.slint:46
-#: apps/desktop/ui/top-bar.slint:527 apps/desktop/ui/vim-bindings.slint:76
+#: apps/desktop/ui/top-bar.slint:533 apps/desktop/ui/vim-bindings.slint:76
 #: apps/mobile/ui/sheets.slint:320
 msgid "Save"
 msgstr "Speichern"
@@ -3441,7 +3441,7 @@ msgstr "Seiten ändern"
 
 #: apps/desktop/ui/dialogs.slint:232 apps/desktop/ui/dialogs.slint:235
 #: apps/desktop/ui/palette.slint:50 apps/desktop/ui/right-panel.slint:261
-#: apps/desktop/ui/top-bar.slint:383
+#: apps/desktop/ui/top-bar.slint:389
 msgid "Document properties"
 msgstr "Dokumenteigenschaften"
 
@@ -4221,20 +4221,20 @@ msgstr "Ausgabewerkzeuge"
 msgid "View"
 msgstr "Ansicht"
 
-#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/top-bar.slint:337
+#: apps/desktop/ui/palette.slint:44 apps/desktop/ui/top-bar.slint:343
 msgid "Open…"
 msgstr "Öffnen…"
 
-#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:366
+#: apps/desktop/ui/palette.slint:48 apps/desktop/ui/top-bar.slint:372
 msgid "Save a smaller copy…"
 msgstr "Verkleinerte Kopie speichern…"
 
-#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/top-bar.slint:374
+#: apps/desktop/ui/palette.slint:49 apps/desktop/ui/top-bar.slint:380
 msgid "Print…"
 msgstr "Drucken…"
 
 #: apps/desktop/ui/palette.slint:51 apps/desktop/ui/sharing.slint:95
-#: apps/desktop/ui/top-bar.slint:392 apps/desktop/ui/vim-bindings.slint:77
+#: apps/desktop/ui/top-bar.slint:398 apps/desktop/ui/vim-bindings.slint:77
 #: apps/mobile/ui/sheets.slint:366
 msgid "Close document"
 msgstr "Dokument schließen"
@@ -4248,7 +4248,7 @@ msgid "Organize pages"
 msgstr "Seiten organisieren"
 
 #: apps/desktop/ui/palette.slint:62 apps/desktop/ui/settings.slint:249
-#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:504
+#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:510
 msgid "Document security"
 msgstr "Dokumentsicherheit"
 
@@ -4257,7 +4257,7 @@ msgid "Scan this PDF"
 msgstr "Diese PDF-Datei scannen"
 
 #: apps/desktop/ui/palette.slint:64 apps/desktop/ui/sharing.slint:96
-#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:514
+#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:520
 msgid "Inspect before sharing"
 msgstr "Vor dem Teilen prüfen"
 
@@ -4324,20 +4324,20 @@ msgstr "Präsentieren"
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
-#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/top-bar.slint:259
+#: apps/desktop/ui/palette.slint:81 apps/desktop/ui/top-bar.slint:265
 msgid "Show sidebar"
 msgstr "Seitenleiste anzeigen"
 
 #. the side panel with the options of the tool or the properties of the selection
-#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:540
+#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:546
 msgid "Inspector"
 msgstr "Inspektor"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
 msgid "Switch to light mode"
 msgstr "Zum hellen Modus wechseln"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:496
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
 msgid "Switch to dark mode"
 msgstr "Zum dunklen Modus wechseln"
 
@@ -4361,7 +4361,7 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: apps/desktop/ui/palette.slint:247 apps/desktop/ui/palette.slint:297
-#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:486
+#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:492
 msgid "All tools"
 msgstr "Alle Werkzeuge"
 
@@ -5582,7 +5582,7 @@ msgstr "Ganze Seite, Tatsächliche Größe, Seitenbreite"
 
 #. placeholder of the search field in the toolbar
 #: apps/desktop/ui/shortcuts.slint:61 apps/desktop/ui/top-bar.slint:151
-#: apps/desktop/ui/top-bar.slint:476 apps/mobile/ui/header.slint:136
+#: apps/desktop/ui/top-bar.slint:482 apps/mobile/ui/header.slint:136
 #: apps/mobile/ui/header.slint:195
 msgid "Search"
 msgstr "Suchen"
@@ -6474,7 +6474,7 @@ msgid "Switch document"
 msgstr "Dokument wechseln"
 
 #. after the document's name in the toolbar: it has unsaved changes
-#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:315
+#: apps/desktop/ui/tabs.slint:257 apps/desktop/ui/top-bar.slint:321
 msgid "Edited"
 msgstr "Bearbeitet"
 
@@ -6627,12 +6627,12 @@ msgstr "Ausfüllen und Signieren"
 msgid "Organize"
 msgstr "Organisieren"
 
-#: apps/desktop/ui/top-bar.slint:215
+#: apps/desktop/ui/top-bar.slint:221
 msgid "Toolbar"
 msgstr "Werkzeugleiste"
 
 #. name of the switch between the groups of tools (View, Annotate, …)
-#: apps/desktop/ui/top-bar.slint:420 apps/desktop/ui/top-bar.slint:436
+#: apps/desktop/ui/top-bar.slint:426 apps/desktop/ui/top-bar.slint:442
 msgid "Mode"
 msgstr "Modus"
 
