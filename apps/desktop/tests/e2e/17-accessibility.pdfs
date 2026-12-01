@@ -7,7 +7,7 @@ call contrast-check
 assert theme.high-contrast == false
 # A copy of the lease to change (the samples stay as they are for the other scripts); both
 # are then recent files. From the welcome screen, Shift+Tab goes back from the end through
-# the recent files (the lease, then the copy) and Enter opens one.
+# the footer's two links, then the recent files (the lease, then the copy), and Enter opens one.
 open "$SAMPLES/lease.pdf"
 call save-as "$OUT/keyboard.pdf"
 await file.exists:$OUT/keyboard.pdf == true 5000
@@ -16,6 +16,8 @@ wait 300
 key ctrl+w
 assert tabs == 0
 wait 400
+key shift+tab
+key shift+tab
 key shift+tab
 key shift+tab
 key return
