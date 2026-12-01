@@ -14,7 +14,7 @@ rayon.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-weezl = "0.1"
+weezl = "0.2"
 
 [lints]
 workspace = true
