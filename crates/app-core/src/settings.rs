@@ -62,6 +62,9 @@ pub struct SystemSettings {
     pub notifications: bool,
     /// The "Set up system integration" card was closed or used.
     pub setup_card_done: bool,
+    /// How many times a note under the security shield said that an opened PDF was
+    /// checked and nothing suspicious was found. It stops after a few.
+    pub security_notes: u8,
 }
 
 /// A document to reopen: its path and the page shown (0-based).
@@ -87,6 +90,7 @@ impl Default for SystemSettings {
             progress: true,
             notifications: false,
             setup_card_done: false,
+            security_notes: 0,
         }
     }
 }

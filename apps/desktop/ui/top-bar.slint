@@ -460,6 +460,9 @@ export component TopBar inherits Rectangle {
         }
     }
 
+    // Where the middle of the security shield is, for the note under it.
+    out property <length> shield-x: end.x + security.x + security.width / 2;
+
     end := RowLayout {
         x: Theme.rtl ? 10px : root.width - 10px - self.width;
         y: 0px;
@@ -508,10 +511,13 @@ export component TopBar inherits Rectangle {
             shown: root.has-doc;
             labelled: root.review-labels;
             label: @tr("Document security");
-            icon: SharingState.security-issue != "" ? @image-url("icons/shield-alert.svg") : @image-url("icons/shield-outline.svg");
+            icon: SharingState.security-issue != "" ? @image-url("icons/shield-alert.svg")
+                : SharingState.security-level == 0 ? @image-url("icons/shield.svg") : @image-url("icons/shield-outline.svg");
+            ok: SharingState.security-level == 0;
             danger: SharingState.security-match;
             warning: SharingState.security-issue != "";
-            description: SharingState.security-issue != "" ? SharingState.security-issue : SharingState.file-scan;
+            description: SharingState.security-issue != "" ? SharingState.security-issue
+                : SharingState.security-level == 0 ? @tr("Nothing suspicious") : "";
             clicked => { AppState.show-dialog(DialogKind.incoming); }
         }
         sharing := ToolButton {

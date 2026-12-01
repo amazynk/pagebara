@@ -43,8 +43,10 @@ app and has a small demo that runs in the browser.
 
 ## Check a PDF before opening or sharing it
 
-**Opening a PDF you received.** Pagebara checks actions, links and attachment names as you
-open the file. If a PDF asks to run JavaScript on open, the warning says **JS action blocked**.
+**Opening a PDF you received.** Pagebara has no JavaScript engine, so scripts in a PDF
+never run. It checks actions, links and attachment names as you open the file, and the
+shield beside Save turns green when it finds nothing suspicious. If a PDF asks to run
+JavaScript on open, the warning says **JS action blocked**.
 Choose **Review security** to see what triggered it. The shield beside Save reopens the
 report. Password-protected PDFs are checked after you unlock them.
 
@@ -61,6 +63,8 @@ in **Settings → System** to block files that match a malware signature before 
 Pagebara reports a skipped scan if ClamAV is unavailable or the file exceeds the 32 MiB
 whole-file limit. It connects to loopback port 3310 (`PAGEBARA_CLAMD_PORT`) or the Unix
 socket set in `PAGEBARA_CLAMD_SOCKET`. The built-in document checks work independently.
+[amazynk.com/pagebara/clamav](https://amazynk.com/pagebara/clamav/) has the setup steps for
+macOS, Debian and Ubuntu, and Windows.
 
 ## Features
 

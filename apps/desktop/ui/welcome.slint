@@ -4,145 +4,220 @@ import { Button, Pressable } from "components/button.slint";
 import { RowLayout } from "components/row.slint";
 import { LibraryState } from "library.slint";
 
+// A quiet link at the foot of the welcome screen: an icon and a name, brighter on hover.
+component FootLink inherits Pressable {
+    in property <image> icon;
+    in property <string> text: root.label;
+    // The icon's colour on hover; the brand colour of what the link opens.
+    in property <color> hover-colour: Theme.text;
+    arrows: false;
+    height: 28px;
+    width: row.preferred-width + 16px;
+    border-radius: 14px;
+    background: self.pressed ? Theme.pressed : self.has-hover ? Theme.hover : transparent;
+    row := HorizontalLayout {
+        x: 8px;
+        spacing: 7px;
+        Image {
+            source: root.icon;
+            width: 15px;
+            height: 15px;
+            y: (parent.height - self.height) / 2;
+            colorize: root.has-hover ? root.hover-colour : Theme.muted;
+            accessible-role: none;
+        }
+        Text {
+            text: root.text;
+            color: root.has-hover ? Theme.text : Theme.muted;
+            font-size: Theme.font-small;
+            font-weight: 500;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
 // Shown with no document open: open a file, or pick a recent one.
 export component Welcome inherits Rectangle {
     background: Theme.canvas;
 
     VerticalLayout {
-        alignment: center;
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    width: min(440px, root.width - 32px);
+                    spacing: 14px;
+                    Text {
+                        text: @tr("Open a PDF to get started");
+                        color: Theme.text;
+                        font-size: 22px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: @tr("Everything stays on this device, and scripts in PDFs never run.");
+                        color: Theme.muted;
+                        wrap: word-wrap;
+                        line-height-factor: 1.15;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        Button {
+                            text: @tr("Open file…");
+                            icon: @image-url("icons/folder.svg");
+                            primary: true;
+                            clicked => {
+                                AppState.open-file();
+                            }
+                        }
+                        Button {
+                            text: @tr("Library");
+                            icon: @image-url("icons/library.svg");
+                            clicked => {
+                                LibraryState.show(true);
+                            }
+                        }
+                    }
+                    // Once, until used or closed: never comes back on its own.
+                    if AppState.setup-card-visible: Rectangle {
+                        background: Theme.accent-soft;
+                        border-radius: Theme.radius;
+                        border-width: 1px;
+                        border-color: Theme.high-contrast ? Theme.accent-fg : Theme.accent-fg.with-alpha(0.45);
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Set up system integration");
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+                            Text {
+                                text: @tr("Set up system integration");
+                                color: Theme.text;
+                                font-size: Theme.font-heading;
+                                font-weight: 600;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: @tr("Optional: thumbnails, file manager menus, the default PDF app and more. Change it any time in Settings.");
+                                color: Theme.text;
+                                font-size: Theme.font-body;
+                                wrap: word-wrap;
+                                line-height-factor: 1.15;
+                            }
+                            RowLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                Button {
+                                    text: @tr("Set up…");
+                                    icon: @image-url("icons/gear.svg");
+                                    primary: true;
+                                    clicked => {
+                                        AppState.integration-action("", "open");
+                                    }
+                                }
+                                Button {
+                                    text: @tr("Not now");
+                                    clicked => {
+                                        AppState.integration-action("", "dismiss-card");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if AppState.recent.length > 0: Text {
+                        text: @tr("Recent");
+                        color: Theme.muted;
+                        font-size: Theme.font-small;
+                        font-weight: 600;
+                    }
+                    if AppState.recent.length > 0: Rectangle {
+                        background: Theme.chrome;
+                        border-radius: Theme.radius;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalLayout {
+                            padding: 4px;
+                            for f[i] in AppState.recent: Pressable {
+                                height: Theme.touch ? 52px : 44px;
+                                border-radius: Theme.radius-small;
+                                background: self.has-hover ? Theme.hover : transparent;
+                                label: @tr("Open {}", f.name);
+                                description: f.folder;
+                                clicked => {
+                                    AppState.open-recent(i);
+                                }
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    spacing: 10px;
+                                    Image {
+                                        accessible-role: none;
+                                        source: @image-url("icons/file.svg");
+                                        width: 18px;
+                                        height: 18px;
+                                        y: (parent.height - self.height) / 2;
+                                        colorize: Theme.muted;
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Text {
+                                            text: f.name;
+                                            color: Theme.text;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: f.folder;
+                                            color: Theme.faint;
+                                            font-size: Theme.font-small;
+                                            overflow: elide;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Who makes Pagebara, and where its users talk.
         HorizontalLayout {
             alignment: center;
-            VerticalLayout {
-                width: min(440px, root.width - 32px);
-                spacing: 14px;
-                Text {
-                    text: @tr("Open a PDF to get started");
-                    color: Theme.text;
-                    font-size: 22px;
-                    font-weight: 600;
-                }
-                Text {
-                    text: @tr("Everything stays on this device.");
-                    color: Theme.muted;
-                    wrap: word-wrap;
-                    line-height-factor: 1.15;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    Button {
-                        text: @tr("Open file…");
-                        icon: @image-url("icons/folder.svg");
-                        primary: true;
-                        clicked => {
-                            AppState.open-file();
-                        }
-                    }
-                    Button {
-                        text: @tr("Library");
-                        icon: @image-url("icons/library.svg");
-                        clicked => {
-                            LibraryState.show(true);
-                        }
-                    }
-                }
-                // Once, until used or closed: never comes back on its own.
-                if AppState.setup-card-visible: Rectangle {
-                    background: Theme.accent-soft;
-                    border-radius: Theme.radius;
-                    border-width: 1px;
-                    border-color: Theme.high-contrast ? Theme.accent-fg : Theme.accent-fg.with-alpha(0.45);
-                    accessible-role: groupbox;
-                    accessible-label: @tr("Set up system integration");
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 10px;
-                        Text {
-                            text: @tr("Set up system integration");
-                            color: Theme.text;
-                            font-size: Theme.font-heading;
-                            font-weight: 600;
-                            wrap: word-wrap;
-                        }
-                        Text {
-                            text: @tr("Optional: thumbnails, file manager menus, the default PDF app and more. Change it any time in Settings.");
-                            color: Theme.text;
-                            font-size: Theme.font-body;
-                            wrap: word-wrap;
-                            line-height-factor: 1.15;
-                        }
-                        RowLayout {
-                            alignment: start;
-                            spacing: 8px;
-                            Button {
-                                text: @tr("Set up…");
-                                icon: @image-url("icons/gear.svg");
-                                primary: true;
-                                clicked => {
-                                    AppState.integration-action("", "open");
-                                }
-                            }
-                            Button {
-                                text: @tr("Not now");
-                                clicked => {
-                                    AppState.integration-action("", "dismiss-card");
-                                }
-                            }
-                        }
-                    }
-                }
-                if AppState.recent.length > 0: Text {
-                    text: @tr("Recent");
-                    color: Theme.muted;
-                    font-size: Theme.font-small;
-                    font-weight: 600;
-                }
-                if AppState.recent.length > 0: Rectangle {
-                    background: Theme.chrome;
-                    border-radius: Theme.radius;
-                    border-width: 1px;
-                    border-color: Theme.border;
-                    VerticalLayout {
-                        padding: 4px;
-                        for f[i] in AppState.recent: Pressable {
-                            height: Theme.touch ? 52px : 44px;
-                            border-radius: Theme.radius-small;
-                            background: self.has-hover ? Theme.hover : transparent;
-                            label: @tr("Open {}", f.name);
-                            description: f.folder;
-                            clicked => {
-                                AppState.open-recent(i);
-                            }
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 10px;
-                                Image {
-                                    accessible-role: none;
-                                    source: @image-url("icons/file.svg");
-                                    width: 18px;
-                                    height: 18px;
-                                    y: (parent.height - self.height) / 2;
-                                    colorize: Theme.muted;
-                                }
-                                VerticalLayout {
-                                    alignment: center;
-                                    Text {
-                                        text: f.name;
-                                        color: Theme.text;
-                                        overflow: elide;
-                                    }
-                                    Text {
-                                        text: f.folder;
-                                        color: Theme.faint;
-                                        font-size: Theme.font-small;
-                                        overflow: elide;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            padding-bottom: 16px;
+            padding-top: 8px;
+            spacing: 2px;
+            FootLink {
+                icon: @image-url("icons/amazynk.svg");
+                label: @tr("Made by Amazynk");
+                description: @tr("Opens amazynk.com, with everything Amazynk makes.");
+                clicked => { AppState.open-website(); }
+            }
+            if AppState.discord-available: Text {
+                text: "·";
+                color: Theme.faint;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            if AppState.discord-available: FootLink {
+                icon: @image-url("icons/discord.svg");
+                hover-colour: #5865F2;
+                label: @tr("Join us on Discord");
+                description: @tr("Ask questions, report bugs and share ideas with the Amazynk community.");
+                clicked => { AppState.open-discord(); }
+            }
+            Text {
+                text: "·";
+                color: Theme.faint;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            Text {
+                text: "  " + AppState.app-name + " " + AppState.version;
+                color: Theme.faint;
+                font-size: Theme.font-small;
+                vertical-alignment: center;
+                accessible-role: text;
             }
         }
     }

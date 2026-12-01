@@ -6,6 +6,28 @@ All notable changes to Pagebara are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The security shield shows how a PDF did.** As a PDF opens, the shield beside Save turns
+  green when nothing suspicious was found, orange when something was blocked or needs a
+  look, and red for a malware match. For the first few PDFs a note under the shield says
+  the file was checked.
+- **Document security reads at a glance.** The report starts with a verdict and what it
+  means, then has a line each for scripts, actions, links, attachments and the malware
+  scan, so a clean PDF shows what was checked too. A PDF that tried to run JavaScript now
+  says that Pagebara doesn’t run scripts, so nothing ran.
+- When ClamAV isn’t running on your device, the report says so and links to the setup
+  steps on the Pagebara website, instead of offering a scan that cannot run. The switch to
+  scan every PDF before it opens appears there once ClamAV answers.
+- **Amazynk and Discord on the welcome screen.** A quiet line at the bottom links to
+  amazynk.com and the Discord community. All tools and the macOS Help menu have
+  **Visit amazynk.com**.
+
+### Changed
+
+- The strip over the page after Pagebara blocked something says what the PDF tried and
+  what Pagebara did about it.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

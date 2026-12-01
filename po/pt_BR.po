@@ -171,40 +171,40 @@ msgstr "{} Se você souber a senha de proprietário, digite-a para permitir toda
 msgid "Pagebara opens only HTTP and HTTPS links without sign-in details."
 msgstr ""
 
-#: apps/desktop/src/app/dialogs.rs:57 crates/app-core/src/sharing.rs:135
+#: apps/desktop/src/app/dialogs.rs:57 crates/app-core/src/sharing.rs:173
 msgid "Link blocked"
 msgstr "Link bloqueado"
 
-#: apps/desktop/src/app/dialogs.rs:110
+#: apps/desktop/src/app/dialogs.rs:111
 msgid "Changing the protection of this document needs its owner password."
 msgstr "Alterar a proteção deste documento exige a senha de proprietário."
 
-#: apps/desktop/src/app/dialogs.rs:192 apps/desktop/ui/dialogs.slint:206
+#: apps/desktop/src/app/dialogs.rs:193 apps/desktop/ui/dialogs.slint:206
 msgid "Remove protection"
 msgstr "Remover proteção"
 
-#: apps/desktop/src/app/dialogs.rs:199
+#: apps/desktop/src/app/dialogs.rs:200
 msgid "Protection removed. Save to write the file without it."
 msgstr "Proteção removida. Salve para gravar o arquivo sem ela."
 
-#: apps/desktop/src/app/dialogs.rs:210
+#: apps/desktop/src/app/dialogs.rs:211
 msgid "Owner password accepted: all changes are allowed now."
 msgstr "Senha de proprietário aceita: todas as alterações agora são permitidas."
 
-#: apps/desktop/src/app/dialogs.rs:213
+#: apps/desktop/src/app/dialogs.rs:214
 msgid "That is not the owner password."
 msgstr "Essa não é a senha de proprietário."
 
-#: apps/desktop/src/app/dialogs.rs:222
+#: apps/desktop/src/app/dialogs.rs:223
 msgid "Sharing report copied as JSON."
 msgstr ""
 
-#: apps/desktop/src/app/dialogs.rs:305 apps/desktop/ui/dialogs.slint:96
+#: apps/desktop/src/app/dialogs.rs:306 apps/desktop/ui/dialogs.slint:96
 #: apps/desktop/ui/dialogs.slint:221
 msgid "Protect"
 msgstr "Proteger"
 
-#: apps/desktop/src/app/dialogs.rs:315
+#: apps/desktop/src/app/dialogs.rs:316
 msgid "Protection set. Save to apply it to the file."
 msgstr "Proteção definida. Salve para aplicá-la ao arquivo."
 
@@ -584,7 +584,7 @@ msgid "This button does nothing."
 msgstr "Este botão não faz nada."
 
 #: apps/desktop/src/app/forms.rs:553 apps/desktop/src/app/input.rs:1038
-#: crates/app-core/src/sharing.rs:132
+#: crates/app-core/src/sharing.rs:170
 msgid "JS action blocked"
 msgstr "Ação JavaScript bloqueada"
 
@@ -592,56 +592,189 @@ msgstr "Ação JavaScript bloqueada"
 msgid "Button action blocked"
 msgstr "Ação do botão bloqueada"
 
-#: apps/desktop/src/app/incoming.rs:47
+#: apps/desktop/src/app/incoming.rs:57
 msgid "This PDF is larger than the 32 MiB scan limit."
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:92
+#: apps/desktop/src/app/incoming.rs:106
 msgid "Scanning the PDF for malware…"
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:95
+#: apps/desktop/src/app/incoming.rs:109
 #: crates/app-core/src/sharing/review/attachments.rs:125
 msgid "Malware signature found ({})"
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:96
+#: apps/desktop/src/app/incoming.rs:110
 #: crates/app-core/src/sharing/review/attachments.rs:130
 msgid "No malware signatures found."
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:97
+#: apps/desktop/src/app/incoming.rs:111
 #: crates/app-core/src/sharing/review/attachments.rs:137
 msgid "Malware scan skipped. {}"
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:98
+#: apps/desktop/src/app/incoming.rs:112
 msgid "Not scanned for malware yet."
 msgstr ""
 
-#: apps/desktop/src/app/incoming.rs:108
+#: apps/desktop/src/app/incoming.rs:119
+msgid "Checking this PDF…"
+msgstr "Verificando este PDF…"
+
+#: apps/desktop/src/app/incoming.rs:124 apps/desktop/src/app/incoming.rs:265
 msgid "Malware signature found"
-msgstr ""
-
-#: apps/desktop/src/app/incoming.rs:112
-msgid "Security check incomplete"
-msgstr ""
-
-#: apps/desktop/src/app/incoming.rs:114
-msgid "Malware scan skipped"
-msgstr ""
+msgstr "Assinatura de malware encontrada"
 
 #: apps/desktop/src/app/incoming.rs:125
-msgid "Checking actions and attachment names…"
-msgstr ""
+msgid "ClamAV on this device matched a malware signature in this PDF. Close it unless you are sure where it came from."
+msgstr "O ClamAV deste dispositivo encontrou uma assinatura de malware neste PDF. Feche-o, a menos que tenha certeza da origem."
 
-#: apps/desktop/src/app/incoming.rs:129
-msgid "Pagebara could only check part of this PDF."
-msgstr ""
+#: apps/desktop/src/app/incoming.rs:133
+msgid "This PDF tried to run JavaScript when it opened. Pagebara doesn’t run scripts, so nothing ran."
+msgstr "Este PDF tentou executar JavaScript ao abrir. O Pagebara não executa scripts, então nada foi executado."
 
-#: apps/desktop/src/app/incoming.rs:131
-msgid "No suspicious actions or attachment names found."
-msgstr ""
+#: apps/desktop/src/app/incoming.rs:137
+msgid "This PDF contains JavaScript. Pagebara doesn’t run scripts, so it can’t run here."
+msgstr "Este PDF contém JavaScript. O Pagebara não executa scripts, então ele não pode ser executado aqui."
+
+#: apps/desktop/src/app/incoming.rs:140
+msgid "This PDF tried to open a website when it opened. Pagebara opens a link only when you click it, and asks first."
+msgstr "Este PDF tentou abrir um site ao abrir. O Pagebara só abre um link quando você clica nele, e pergunta antes."
+
+#: apps/desktop/src/app/incoming.rs:143
+msgid "This PDF has actions that open other files, send form data or play media. Pagebara doesn’t open other files or play media, and asks before anything goes to a website."
+msgstr "Este PDF tem ações que abrem outros arquivos, enviam dados de formulários ou reproduzem mídia. O Pagebara não abre outros arquivos nem reproduz mídia, e pergunta antes que qualquer coisa vá para um site."
+
+#: apps/desktop/src/app/incoming.rs:146
+msgid "A link in this PDF points to a file on this device or an address Pagebara can’t check. Pagebara won’t open it."
+msgstr "Um link neste PDF aponta para um arquivo deste dispositivo ou para um endereço que o Pagebara não consegue verificar. O Pagebara não vai abri-lo."
+
+#: apps/desktop/src/app/incoming.rs:149
+msgid "An attachment is named like a program or a script. Pagebara never opens attachments on its own; don’t run it unless you trust the sender."
+msgstr "Um anexo tem nome de programa ou de script. O Pagebara nunca abre anexos por conta própria; não o execute a menos que confie no remetente."
+
+#: apps/desktop/src/app/incoming.rs:156 apps/desktop/src/app/incoming.rs:269
+msgid "Security check incomplete"
+msgstr "Verificação de segurança incompleta"
+
+#: apps/desktop/src/app/incoming.rs:159 apps/desktop/src/app/incoming.rs:271
+msgid "Malware scan skipped"
+msgstr "Verificação de malware ignorada"
+
+#: apps/desktop/src/app/incoming.rs:163 apps/desktop/ui/top-bar.slint:520
+msgid "Nothing suspicious"
+msgstr "Nada suspeito"
+
+#: apps/desktop/src/app/incoming.rs:164
+msgid "No scripts, automatic actions or attachments named like programs. Pagebara asks before it opens a link."
+msgstr "Nenhum script, ação automática ou anexo com nome de programa. O Pagebara pergunta antes de abrir um link."
+
+#: apps/desktop/src/app/incoming.rs:191
+msgid "None found"
+msgstr "Nada encontrado"
+
+#: apps/desktop/src/app/incoming.rs:195 apps/desktop/src/app/incoming.rs:200
+#: apps/desktop/ui/optimize.slint:156
+msgid "Scripts"
+msgstr "Scripts"
+
+#. scripts in the PDF; Pagebara has no JavaScript engine
+#: apps/desktop/src/app/incoming.rs:199
+msgid "{n} found · never run"
+msgid_plural "{n} found · never run"
+msgstr[0] "{n} encontrado · nunca executado"
+msgstr[1] "{n} encontrados · nunca executados"
+
+#: apps/desktop/src/app/incoming.rs:203 apps/desktop/src/app/incoming.rs:207
+msgid "Actions"
+msgstr "Ações"
+
+#: apps/desktop/src/app/incoming.rs:206
+msgid "{n} found"
+msgid_plural "{n} found"
+msgstr[0] "{n} encontrada"
+msgstr[1] "{n} encontradas"
+
+#: apps/desktop/src/app/incoming.rs:211
+msgid "{n} blocked"
+msgid_plural "{n} blocked"
+msgstr[0] "{n} bloqueado"
+msgstr[1] "{n} bloqueados"
+
+#: apps/desktop/src/app/incoming.rs:212 apps/desktop/src/app/incoming.rs:220
+#: apps/desktop/src/app/incoming.rs:222
+msgid "Links"
+msgstr "Links"
+
+#: apps/desktop/src/app/incoming.rs:215
+msgid "{n} web address · asks before opening"
+msgid_plural "{n} web addresses · asks before opening"
+msgstr[0] "{n} endereço da web · pergunta antes de abrir"
+msgstr[1] "{n} endereços da web · pergunta antes de abrir"
+
+#: apps/desktop/src/app/incoming.rs:222
+msgid "No web links"
+msgstr "Nenhum link da web"
+
+#: apps/desktop/src/app/incoming.rs:226
+msgid "{n} named like a program"
+msgid_plural "{n} named like programs"
+msgstr[0] "{n} com nome de programa"
+msgstr[1] "{n} com nome de programa"
+
+#: apps/desktop/src/app/incoming.rs:227 apps/desktop/src/app/incoming.rs:235
+#: apps/desktop/src/app/incoming.rs:237 crates/optimize/src/stats.rs:42
+msgid "Attachments"
+msgstr "Anexos"
+
+#: apps/desktop/src/app/incoming.rs:231
+msgid "More than {n} file"
+msgid_plural "More than {n} files"
+msgstr[0] "Mais de {n} arquivo"
+msgstr[1] "Mais de {n} arquivos"
+
+#: apps/desktop/src/app/incoming.rs:233
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} arquivo"
+msgstr[1] "{n} arquivos"
+
+#. no format, for a form field's value
+#. no action, for what a form button does
+#. the document's security: no protection
+#: apps/desktop/src/app/incoming.rs:237
+#: apps/desktop/src/app/prepare/panel.rs:252
+#: apps/desktop/src/app/prepare/panel.rs:281 apps/desktop/ui/prepare.slint:34
+#: apps/desktop/ui/prepare.slint:48 apps/desktop/ui/prepare.slint:56
+#: apps/desktop/ui/redaction.slint:71 crates/app-core/src/session/info.rs:40
+msgid "None"
+msgstr "Nenhum"
+
+#: apps/desktop/src/app/incoming.rs:245
+msgid "Scanning…"
+msgstr "Verificando…"
+
+#: apps/desktop/src/app/incoming.rs:248
+msgid "Signature found: {}"
+msgstr "Assinatura encontrada: {}"
+
+#: apps/desktop/src/app/incoming.rs:249
+msgid "No malware signatures found"
+msgstr "Nenhuma assinatura de malware encontrada"
+
+#: apps/desktop/src/app/incoming.rs:250
+msgid "Skipped. {}"
+msgstr "Ignorada. {}"
+
+#: apps/desktop/src/app/incoming.rs:253
+msgid "Optional. ClamAV isn’t running on this device."
+msgstr "Opcional. O ClamAV não está em execução neste dispositivo."
+
+#: apps/desktop/src/app/incoming.rs:255
+msgid "Not scanned yet"
+msgstr "Ainda não verificado"
 
 #: apps/desktop/src/app/input.rs:502
 msgid "There is no text to mark on this page."
@@ -776,14 +909,14 @@ msgstr ""
 msgid "locked"
 msgstr "bloqueado"
 
-#: apps/desktop/src/app/library.rs:323 apps/desktop/src/app/mod.rs:1978
+#: apps/desktop/src/app/library.rs:323 apps/desktop/src/app/mod.rs:1986
 #: apps/desktop/src/app/ocr.rs:371 apps/desktop/ui/tool-row.slint:869
 msgid "{n} page"
 msgid_plural "{n} pages"
 msgstr[0] "{n} página"
 msgstr[1] "{n} páginas"
 
-#: apps/desktop/src/app/library.rs:334 apps/desktop/ui/welcome.slint:111
+#: apps/desktop/src/app/library.rs:334 apps/desktop/ui/welcome.slint:146
 msgid "Open {}"
 msgstr "Abrir {}"
 
@@ -798,7 +931,7 @@ msgid "Open {} at page {}"
 msgstr "Abrir {} na página {}"
 
 #. heading over the recently opened files
-#: apps/desktop/src/app/library.rs:417 apps/desktop/ui/welcome.slint:95
+#: apps/desktop/src/app/library.rs:417 apps/desktop/ui/welcome.slint:130
 #: apps/mobile/ui/home.slint:63
 msgid "Recent"
 msgstr "Recentes"
@@ -867,7 +1000,7 @@ msgstr "Não há imagem ali."
 msgid "Recognizing the text in the area…"
 msgstr "Reconhecendo o texto na área…"
 
-#: apps/desktop/src/app/macos_menu.rs:14 apps/desktop/ui/palette.slint:88
+#: apps/desktop/src/app/macos_menu.rs:14 apps/desktop/ui/palette.slint:89
 msgid "About {}"
 msgstr "Sobre o {}"
 
@@ -908,12 +1041,12 @@ msgstr "Janela"
 msgid "Help"
 msgstr "Ajuda"
 
-#: apps/desktop/src/app/mod.rs:1186 apps/mobile/src/platform/host.rs:73
+#: apps/desktop/src/app/mod.rs:1191 apps/mobile/src/platform/host.rs:73
 #: apps/mobile/ui/home.slint:38
 msgid "Open a PDF"
 msgstr "Abrir um PDF"
 
-#: apps/desktop/src/app/mod.rs:1187 apps/desktop/src/app/organize.rs:402
+#: apps/desktop/src/app/mod.rs:1192 apps/desktop/src/app/organize.rs:402
 #: apps/desktop/src/app/organize.rs:511 apps/desktop/src/app/pick.rs:79
 #: apps/desktop/src/app/print.rs:298 apps/desktop/src/app/stamps.rs:411
 #: apps/desktop/src/app/stamps.rs:423 apps/desktop/src/app/stamps.rs:474
@@ -922,36 +1055,36 @@ msgid "PDF documents"
 msgstr "Documentos PDF"
 
 #. verb, on a button that opens the document
-#: apps/desktop/src/app/mod.rs:1218 apps/desktop/src/app/preopen.rs:71
+#: apps/desktop/src/app/mod.rs:1223 apps/desktop/src/app/preopen.rs:71
 #: apps/desktop/ui/password-dialog.slint:138
 msgid "Opening…"
 msgstr "Abrindo…"
 
-#: apps/desktop/src/app/mod.rs:1227
+#: apps/desktop/src/app/mod.rs:1232
 msgid "Could not fill in the form: {}."
 msgstr "Não foi possível preencher o formulário: {}."
 
-#: apps/desktop/src/app/mod.rs:1263
+#: apps/desktop/src/app/mod.rs:1268
 msgid "Pagebara didn’t open “{0}”. ClamAV found the malware signature “{1}”."
 msgstr ""
 
-#: apps/desktop/src/app/mod.rs:1268
+#: apps/desktop/src/app/mod.rs:1273
 msgid "PDF blocked by malware scan"
 msgstr ""
 
-#: apps/desktop/src/app/mod.rs:1292
+#: apps/desktop/src/app/mod.rs:1300
 msgid "Could not open “{}”"
 msgstr ""
 
-#: apps/desktop/src/app/mod.rs:1293
+#: apps/desktop/src/app/mod.rs:1301
 msgid "Could not open the file"
 msgstr "Não foi possível abrir o arquivo"
 
-#: apps/desktop/src/app/mod.rs:1812
+#: apps/desktop/src/app/mod.rs:1820
 msgid "There is no page “{}”."
 msgstr "Não existe a página “{}”."
 
-#: apps/desktop/src/app/mod.rs:1972
+#: apps/desktop/src/app/mod.rs:1980
 msgid "{n} page · Unsaved changes"
 msgid_plural "{n} pages · Unsaved changes"
 msgstr[0] "{n} página · Alterações não salvas"
@@ -1526,16 +1659,6 @@ msgstr "{} “{}”"
 msgid "Form font ({})"
 msgstr "Fonte do formulário ({})"
 
-#. no format, for a form field's value
-#. no action, for what a form button does
-#. the document's security: no protection
-#: apps/desktop/src/app/prepare/panel.rs:252
-#: apps/desktop/src/app/prepare/panel.rs:281 apps/desktop/ui/prepare.slint:34
-#: apps/desktop/ui/prepare.slint:48 apps/desktop/ui/prepare.slint:56
-#: apps/desktop/ui/redaction.slint:71 crates/app-core/src/session/info.rs:40
-msgid "None"
-msgstr "Nenhum"
-
 #. a format for a form field's value
 #: apps/desktop/src/app/prepare/panel.rs:254 apps/desktop/ui/prepare.slint:48
 msgid "Number"
@@ -2055,11 +2178,11 @@ msgstr ""
 msgid "Local ClamAV is unavailable. Start clamd and scan again."
 msgstr ""
 
-#: apps/desktop/src/app/sharing/clamd.rs:130
+#: apps/desktop/src/app/sharing/clamd.rs:157
 msgid "ClamAV reported an encrypted item or a scan limit."
 msgstr ""
 
-#: apps/desktop/src/app/sharing/clamd.rs:138
+#: apps/desktop/src/app/sharing/clamd.rs:165
 msgid "ClamAV returned an error or an unrecognized response."
 msgstr ""
 
@@ -2163,7 +2286,7 @@ msgstr ""
 msgid "Scripts and external actions, including web links"
 msgstr ""
 
-#: apps/desktop/src/app/sharing.rs:390 apps/desktop/ui/sharing.slint:140
+#: apps/desktop/src/app/sharing.rs:390 apps/desktop/ui/sharing.slint:340
 msgid "Embedded files and attachment references"
 msgstr ""
 
@@ -2951,7 +3074,7 @@ msgstr "Tudo o que a Amazynk faz, em um só lugar."
 msgid "Join the community on Discord"
 msgstr "Participe da comunidade no Discord"
 
-#: apps/desktop/ui/about.slint:140
+#: apps/desktop/ui/about.slint:140 apps/desktop/ui/welcome.slint:206
 msgid "Ask questions, report bugs and share ideas with the Amazynk community."
 msgstr "Faça perguntas, relate problemas e compartilhe ideias com a comunidade da Amazynk."
 
@@ -3045,6 +3168,10 @@ msgstr "Editar"
 #: apps/mobile/ui/prep-bar.slint:49 apps/mobile/ui/sheets.slint:718
 msgid "Prepare form"
 msgstr "Preparar formulário"
+
+#: apps/desktop/ui/app.slint:332
+msgid "Checked · nothing suspicious"
+msgstr "Verificado · nada suspeito"
 
 #: apps/desktop/ui/appearance-picker.slint:87
 #: apps/desktop/ui/settings.slint:160
@@ -3159,7 +3286,7 @@ msgid "Black"
 msgstr "Preto"
 
 #: apps/desktop/ui/components/controls.slint:15
-#: apps/desktop/ui/components/tool-button.slint:141
+#: apps/desktop/ui/components/tool-button.slint:143
 #: apps/desktop/ui/print-dialog.slint:298
 #: apps/desktop/ui/print-dialog.slint:301
 #: apps/desktop/ui/print-dialog.slint:302 apps/desktop/ui/right-panel.slint:185
@@ -3173,7 +3300,7 @@ msgstr "Cor"
 #: apps/desktop/ui/components/controls.slint:36
 #: apps/desktop/ui/components/controls.slint:105
 #: apps/desktop/ui/components/controls.slint:142
-#: apps/desktop/ui/components/tool-button.slint:155
+#: apps/desktop/ui/components/tool-button.slint:157
 #: apps/desktop/ui/redaction.slint:55
 msgid "No fill"
 msgstr "Sem preenchimento"
@@ -3190,7 +3317,7 @@ msgstr "Atalho {}"
 msgid "Not valid"
 msgstr "Inválido"
 
-#: apps/desktop/ui/components/tool-button.slint:308
+#: apps/desktop/ui/components/tool-button.slint:310
 #: apps/desktop/ui/edit.slint:245 apps/desktop/ui/edit.slint:366
 #: apps/desktop/ui/prepare.slint:320 apps/desktop/ui/right-panel.slint:205
 #: apps/desktop/ui/right-panel.slint:362 apps/desktop/ui/stamps.slint:564
@@ -3199,8 +3326,8 @@ msgid "Font size"
 msgstr "Tamanho da fonte"
 
 #. on the font size button when the selected texts have different sizes
-#: apps/desktop/ui/components/tool-button.slint:327
-#: apps/desktop/ui/components/tool-button.slint:344
+#: apps/desktop/ui/components/tool-button.slint:329
+#: apps/desktop/ui/components/tool-button.slint:346
 #: apps/desktop/ui/edit.slint:177 apps/desktop/ui/reading.slint:315
 #: apps/desktop/ui/right-panel.slint:196 apps/desktop/ui/right-panel.slint:206
 #: apps/desktop/ui/right-panel.slint:331 apps/desktop/ui/right-panel.slint:363
@@ -3210,7 +3337,7 @@ msgid "{} pt"
 msgstr "{} pt"
 
 #. placeholder when the selected texts have different sizes
-#: apps/desktop/ui/components/tool-button.slint:327
+#: apps/desktop/ui/components/tool-button.slint:329
 #: apps/desktop/ui/edit.slint:139
 msgid "Mixed"
 msgstr "Misto"
@@ -3268,7 +3395,7 @@ msgstr "Problemas restantes"
 
 #: apps/desktop/ui/conformance.slint:158 apps/desktop/ui/conformance.slint:283
 #: apps/desktop/ui/dialogs.slint:272 apps/desktop/ui/dialogs.slint:566
-#: apps/desktop/ui/sharing.slint:147 apps/desktop/ui/shortcuts.slint:160
+#: apps/desktop/ui/sharing.slint:347 apps/desktop/ui/shortcuts.slint:160
 #: apps/desktop/ui/stamps.slint:775 apps/desktop/ui/vim-help.slint:97
 #: apps/desktop/ui/vim-help.slint:194
 msgid "Close"
@@ -3376,7 +3503,7 @@ msgstr "Não salvar"
 
 #. verb, on the button that saves the document
 #: apps/desktop/ui/dialogs.slint:84 apps/desktop/ui/palette.slint:46
-#: apps/desktop/ui/top-bar.slint:533 apps/desktop/ui/vim-bindings.slint:76
+#: apps/desktop/ui/top-bar.slint:539 apps/desktop/ui/vim-bindings.slint:76
 #: apps/mobile/ui/sheets.slint:320
 msgid "Save"
 msgstr "Salvar"
@@ -3559,7 +3686,7 @@ msgid "Remove all system integration"
 msgstr "Remover toda a integração com o sistema"
 
 #: apps/desktop/ui/dialogs.slint:528 apps/desktop/ui/edit.slint:274
-#: apps/desktop/ui/settings.slint:281 apps/desktop/ui/sharing.slint:97
+#: apps/desktop/ui/settings.slint:281 apps/desktop/ui/sharing.slint:297
 #: apps/desktop/ui/signing.slint:688 apps/desktop/ui/tool-row.slint:635
 #: apps/mobile/ui/edit-bar.slint:374 apps/mobile/ui/prep-bar.slint:134
 #: apps/mobile/ui/sheets.slint:587
@@ -3840,7 +3967,7 @@ msgid "Downloading the dictionary… {}%"
 msgstr "Baixando o dicionário… {}%"
 
 #: apps/desktop/ui/extras.slint:42 apps/desktop/ui/ocr.slint:53
-#: apps/desktop/ui/welcome.slint:86 apps/mobile/ui/main.slint:500
+#: apps/desktop/ui/welcome.slint:121 apps/mobile/ui/main.slint:500
 #: apps/mobile/ui/main.slint:581
 msgid "Not now"
 msgstr "Agora não"
@@ -3878,7 +4005,7 @@ msgstr "Adicionar pasta…"
 
 #: apps/desktop/ui/library.slint:242 apps/desktop/ui/library.slint:356
 #: apps/desktop/ui/palette.slint:45 apps/desktop/ui/shortcuts.slint:50
-#: apps/desktop/ui/welcome.slint:42
+#: apps/desktop/ui/welcome.slint:77
 msgid "Library"
 msgstr "Biblioteca"
 
@@ -4066,10 +4193,6 @@ msgstr "Miniaturas de página"
 msgid "Private app data"
 msgstr "Dados privados de aplicativos"
 
-#: apps/desktop/ui/optimize.slint:156
-msgid "Scripts"
-msgstr "Scripts"
-
 #: apps/desktop/ui/optimize.slint:163 crates/app-core/src/redaction.rs:173
 msgid "Attached files"
 msgstr "Arquivos anexados"
@@ -4233,7 +4356,7 @@ msgstr "Salvar uma cópia menor…"
 msgid "Print…"
 msgstr "Imprimir…"
 
-#: apps/desktop/ui/palette.slint:51 apps/desktop/ui/sharing.slint:95
+#: apps/desktop/ui/palette.slint:51 apps/desktop/ui/sharing.slint:295
 #: apps/desktop/ui/top-bar.slint:398 apps/desktop/ui/vim-bindings.slint:77
 #: apps/mobile/ui/sheets.slint:366
 msgid "Close document"
@@ -4248,16 +4371,16 @@ msgid "Organize pages"
 msgstr "Organizar páginas"
 
 #: apps/desktop/ui/palette.slint:62 apps/desktop/ui/settings.slint:249
-#: apps/desktop/ui/sharing.slint:69 apps/desktop/ui/top-bar.slint:510
+#: apps/desktop/ui/sharing.slint:214 apps/desktop/ui/top-bar.slint:513
 msgid "Document security"
 msgstr "Segurança do documento"
 
-#: apps/desktop/ui/palette.slint:63 apps/desktop/ui/sharing.slint:85
+#: apps/desktop/ui/palette.slint:63 apps/desktop/ui/sharing.slint:271
 msgid "Scan this PDF"
 msgstr "Verificar este PDF"
 
-#: apps/desktop/ui/palette.slint:64 apps/desktop/ui/sharing.slint:96
-#: apps/desktop/ui/sharing.slint:102 apps/desktop/ui/top-bar.slint:520
+#: apps/desktop/ui/palette.slint:64 apps/desktop/ui/sharing.slint:296
+#: apps/desktop/ui/sharing.slint:302 apps/desktop/ui/top-bar.slint:526
 msgid "Inspect before sharing"
 msgstr "Revisar antes de compartilhar"
 
@@ -4329,15 +4452,15 @@ msgid "Show sidebar"
 msgstr "Mostrar barra lateral"
 
 #. the side panel with the options of the tool or the properties of the selection
-#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:546
+#: apps/desktop/ui/palette.slint:82 apps/desktop/ui/top-bar.slint:552
 msgid "Inspector"
 msgstr "Inspetor"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:505
 msgid "Switch to light mode"
 msgstr "Mudar para o modo claro"
 
-#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:502
+#: apps/desktop/ui/palette.slint:83 apps/desktop/ui/top-bar.slint:505
 msgid "Switch to dark mode"
 msgstr "Mudar para o modo escuro"
 
@@ -4360,16 +4483,20 @@ msgstr "Atalhos de teclado"
 msgid "Settings"
 msgstr "Configurações"
 
-#: apps/desktop/ui/palette.slint:247 apps/desktop/ui/palette.slint:297
-#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:492
+#: apps/desktop/ui/palette.slint:88
+msgid "Visit amazynk.com"
+msgstr "Visitar amazynk.com"
+
+#: apps/desktop/ui/palette.slint:250 apps/desktop/ui/palette.slint:300
+#: apps/desktop/ui/shortcuts.slint:49 apps/desktop/ui/top-bar.slint:495
 msgid "All tools"
 msgstr "Todas as ferramentas"
 
-#: apps/desktop/ui/palette.slint:298 apps/desktop/ui/palette.slint:311
+#: apps/desktop/ui/palette.slint:301 apps/desktop/ui/palette.slint:314
 msgid "Search the tools and commands"
 msgstr "Pesquisar nas ferramentas e nos comandos"
 
-#: apps/desktop/ui/palette.slint:325
+#: apps/desktop/ui/palette.slint:328
 msgid "Nothing matches “{}”."
 msgstr "Nada corresponde a “{}”."
 
@@ -5189,7 +5316,7 @@ msgid_plural "{n} areas are marked."
 msgstr[0] "{n} área marcada."
 msgstr[1] "{n} áreas marcadas."
 
-#: apps/desktop/ui/redaction.slint:254 apps/desktop/ui/sharing.slint:64
+#: apps/desktop/ui/redaction.slint:254 apps/desktop/ui/sharing.slint:124
 #: apps/desktop/ui/tool-row.slint:582
 msgid "Apply redactions…"
 msgstr "Aplicar redações…"
@@ -5412,9 +5539,9 @@ msgstr ""
 msgid "Manage…"
 msgstr "Gerenciar…"
 
-#: apps/desktop/ui/settings.slint:251 apps/desktop/ui/sharing.slint:90
+#: apps/desktop/ui/settings.slint:251 apps/desktop/ui/sharing.slint:290
 msgid "Scan PDFs with local ClamAV before opening"
-msgstr ""
+msgstr "Verificar PDFs com o ClamAV local antes de abrir"
 
 #: apps/desktop/ui/settings.slint:255
 msgid "Requires a local ClamAV service. A signature match blocks the file before parsing."
@@ -5432,79 +5559,83 @@ msgstr "Procurar atualizações automaticamente"
 msgid "Check now"
 msgstr "Verificar agora"
 
-#: apps/desktop/ui/sharing.slint:47
+#: apps/desktop/ui/sharing.slint:92
 msgid "Review security"
 msgstr "Revisar segurança"
 
-#: apps/desktop/ui/sharing.slint:48
+#: apps/desktop/ui/sharing.slint:100
 msgid "Dismiss alert"
 msgstr "Dispensar alerta"
 
-#: apps/desktop/ui/sharing.slint:59
+#: apps/desktop/ui/sharing.slint:119
 msgid "Back to findings"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:63
+#: apps/desktop/ui/sharing.slint:123
 msgid "Mark this area"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:82
-msgid "Security check incomplete. {}"
-msgstr ""
+#: apps/desktop/ui/sharing.slint:242
+msgid "How Pagebara checks PDFs"
+msgstr "Como o Pagebara verifica PDFs"
 
-#: apps/desktop/ui/sharing.slint:83
+#: apps/desktop/ui/sharing.slint:243 apps/desktop/ui/sharing.slint:281
+msgid "Opens a page on the Pagebara website."
+msgstr "Abre uma página no site do Pagebara."
+
+#: apps/desktop/ui/sharing.slint:263
 msgid "Malware scan"
-msgstr ""
+msgstr "Verificação de malware"
 
-#: apps/desktop/ui/sharing.slint:87
-msgid "ClamAV scans the saved PDF on this device. The password may prevent it from checking the contents."
-msgstr ""
+#: apps/desktop/ui/sharing.slint:280
+msgid "Set up ClamAV"
+msgstr "Configurar o ClamAV"
 
-#: apps/desktop/ui/sharing.slint:88
-msgid "ClamAV scans the last saved version of this PDF on this device."
-msgstr ""
+#: apps/desktop/ui/sharing.slint:288
+msgid "Security check incomplete. {}"
+msgstr "Verificação de segurança incompleta. {}"
 
-#: apps/desktop/ui/sharing.slint:131
+#: apps/desktop/ui/sharing.slint:331
 msgid "Scan attachments again"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:131
+#: apps/desktop/ui/sharing.slint:331
 msgid "Scan attachments for malware"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:133
+#: apps/desktop/ui/sharing.slint:333
 msgid "Use a local ClamAV service to check attachment contents."
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:136
+#: apps/desktop/ui/sharing.slint:336
 msgid "Digital signatures will be invalid in the saved copy."
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:137
+#: apps/desktop/ui/sharing.slint:337
 msgid "Remove from the copy"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:138
+#: apps/desktop/ui/sharing.slint:338
 msgid "Document metadata and private application data"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:139
+#: apps/desktop/ui/sharing.slint:339
 msgid "Scripts, automatic actions and links to websites or files"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:141
+#: apps/desktop/ui/sharing.slint:341
 msgid "Saving also removes earlier revisions. Page text, comments, form values and QR images stay in the copy."
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:145
+#: apps/desktop/ui/sharing.slint:345
 msgid "Copy report"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:146
+#: apps/desktop/ui/sharing.slint:346
 msgid "Redact and sanitize…"
 msgstr ""
 
-#: apps/desktop/ui/sharing.slint:149
+#: apps/desktop/ui/sharing.slint:349
 msgid "Save copy…"
 msgstr ""
 
@@ -5582,7 +5713,7 @@ msgstr "Ajustar página, tamanho real, ajustar largura"
 
 #. placeholder of the search field in the toolbar
 #: apps/desktop/ui/shortcuts.slint:61 apps/desktop/ui/top-bar.slint:151
-#: apps/desktop/ui/top-bar.slint:482 apps/mobile/ui/header.slint:136
+#: apps/desktop/ui/top-bar.slint:485 apps/mobile/ui/header.slint:136
 #: apps/mobile/ui/header.slint:195
 msgid "Search"
 msgstr "Pesquisar"
@@ -6975,29 +7106,41 @@ msgstr ""
 msgid "y  Copy   ·   o  Swap ends"
 msgstr ""
 
-#: apps/desktop/ui/welcome.slint:19
+#: apps/desktop/ui/welcome.slint:54
 msgid "Open a PDF to get started"
 msgstr "Abra um PDF para começar"
 
-#: apps/desktop/ui/welcome.slint:25
-msgid "Everything stays on this device."
-msgstr "Tudo fica neste dispositivo."
+#: apps/desktop/ui/welcome.slint:60
+msgid "Everything stays on this device, and scripts in PDFs never run."
+msgstr "Tudo fica neste dispositivo, e scripts em PDFs nunca são executados."
 
-#: apps/desktop/ui/welcome.slint:34
+#: apps/desktop/ui/welcome.slint:69
 msgid "Open file…"
 msgstr "Abrir arquivo…"
 
-#: apps/desktop/ui/welcome.slint:56 apps/desktop/ui/welcome.slint:61
+#: apps/desktop/ui/welcome.slint:91 apps/desktop/ui/welcome.slint:96
 msgid "Set up system integration"
 msgstr "Configurar a integração com o sistema"
 
-#: apps/desktop/ui/welcome.slint:68
+#: apps/desktop/ui/welcome.slint:103
 msgid "Optional: thumbnails, file manager menus, the default PDF app and more. Change it any time in Settings."
 msgstr "Opcional: miniaturas, menus do gerenciador de arquivos, o aplicativo de PDF padrão e mais. Altere a qualquer momento em Configurações."
 
-#: apps/desktop/ui/welcome.slint:78
+#: apps/desktop/ui/welcome.slint:113
 msgid "Set up…"
 msgstr "Configurar…"
+
+#: apps/desktop/ui/welcome.slint:192
+msgid "Made by Amazynk"
+msgstr "Feito pela Amazynk"
+
+#: apps/desktop/ui/welcome.slint:193
+msgid "Opens amazynk.com, with everything Amazynk makes."
+msgstr "Abre amazynk.com, com tudo o que a Amazynk faz."
+
+#: apps/desktop/ui/welcome.slint:205
+msgid "Join us on Discord"
+msgstr "Junte-se a nós no Discord"
 
 #: apps/mobile/src/app/document.rs:70 apps/mobile/ui/sheets.slint:766
 msgid "Add page numbers"
@@ -8695,220 +8838,220 @@ msgstr ""
 msgid "QR code contains non-web data or a blocked address."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:90
+#: crates/app-core/src/sharing.rs:128
 msgid "Object {} · {}"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:117
+#: crates/app-core/src/sharing.rs:155
 msgid "{} · When this PDF opens"
 msgstr "{} · Ao abrir este PDF"
 
-#: crates/app-core/src/sharing.rs:118
+#: crates/app-core/src/sharing.rs:156
 msgid "{} · When you activate a form field"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:119
+#: crates/app-core/src/sharing.rs:157
 msgid "{} · {}"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:133 crates/app-core/src/sharing.rs:435
+#: crates/app-core/src/sharing.rs:171 crates/app-core/src/sharing.rs:487
 msgid "JavaScript found"
 msgstr "JavaScript encontrado"
 
-#: crates/app-core/src/sharing.rs:134
+#: crates/app-core/src/sharing.rs:172
 msgid "Automatic link blocked"
 msgstr "Abertura automática do link bloqueada"
 
-#: crates/app-core/src/sharing.rs:188
+#: crates/app-core/src/sharing.rs:231
 msgid "Web link to {}"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:189 crates/app-core/src/sharing.rs:192
+#: crates/app-core/src/sharing.rs:232 crates/app-core/src/sharing.rs:235
 msgid "This link has an unsupported or unreadable address."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:193
+#: crates/app-core/src/sharing.rs:236
 msgid "JavaScript action"
 msgstr "Ação JavaScript"
 
-#: crates/app-core/src/sharing.rs:194
+#: crates/app-core/src/sharing.rs:237
 msgid "Link to another file"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:204
+#: crates/app-core/src/sharing.rs:247
 msgid "Request to send form data to {}"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:208
+#: crates/app-core/src/sharing.rs:251
 msgid "Request to send form data to a local or unrecognized address"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:211
+#: crates/app-core/src/sharing.rs:254
 msgid "Request to load form data"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:212
+#: crates/app-core/src/sharing.rs:255
 msgid "Media action"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:327
+#: crates/app-core/src/sharing.rs:378
 msgid "Event actions"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:336
+#: crates/app-core/src/sharing.rs:387
 msgid "When the page opens"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:338
+#: crates/app-core/src/sharing.rs:389
 msgid "When you leave the page"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:340
+#: crates/app-core/src/sharing.rs:391
 msgid "When you release the mouse or lift your finger"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:341
+#: crates/app-core/src/sharing.rs:392
 msgid "When you press or tap"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:342
+#: crates/app-core/src/sharing.rs:393
 msgid "When the pointer moves over the item"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:343
+#: crates/app-core/src/sharing.rs:394
 msgid "When the pointer leaves the item"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:344
+#: crates/app-core/src/sharing.rs:395
 msgid "When the item gets focus"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:345
+#: crates/app-core/src/sharing.rs:396
 msgid "When focus leaves the item"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:346
+#: crates/app-core/src/sharing.rs:397
 msgid "Before you close the PDF"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:347
+#: crates/app-core/src/sharing.rs:398
 msgid "Before you save"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:348
+#: crates/app-core/src/sharing.rs:399
 msgid "After you save"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:349
+#: crates/app-core/src/sharing.rs:400
 msgid "Before you print"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:350
+#: crates/app-core/src/sharing.rs:401
 msgid "After you print"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:351
+#: crates/app-core/src/sharing.rs:402
 msgid "When you type in the field"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:352
+#: crates/app-core/src/sharing.rs:403
 msgid "When the field value is checked"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:353
+#: crates/app-core/src/sharing.rs:404
 msgid "When the field value is calculated"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:354
+#: crates/app-core/src/sharing.rs:405
 msgid "When the field value is formatted"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:436
+#: crates/app-core/src/sharing.rs:488
 msgid "This PDF lists document scripts."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:439
+#: crates/app-core/src/sharing.rs:491
 msgid "Document scripts"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:443
+#: crates/app-core/src/sharing.rs:495
 msgid "Attachment list"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:454
+#: crates/app-core/src/sharing.rs:506
 msgid "Embedded file data"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:459
+#: crates/app-core/src/sharing.rs:511
 msgid "An attachment name exceeded the inspection limit."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:489
+#: crates/app-core/src/sharing.rs:542
 msgid "Check this attachment"
 msgstr "Verifique este anexo"
 
-#: crates/app-core/src/sharing.rs:490
+#: crates/app-core/src/sharing.rs:543
 msgid "“{}” has a file extension used by programs or scripts."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:517
+#: crates/app-core/src/sharing.rs:570
 msgid "Attached file"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:519
+#: crates/app-core/src/sharing.rs:572
 msgid "Attached file · {}"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:522
+#: crates/app-core/src/sharing.rs:575
 msgid "Attachment reference"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:528
+#: crates/app-core/src/sharing.rs:581
 msgid "Metadata or private application data"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:532
+#: crates/app-core/src/sharing.rs:585
 msgid "Digital signature entry"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:569 crates/app-core/src/sharing.rs:631
+#: crates/app-core/src/sharing.rs:622 crates/app-core/src/sharing.rs:684
 msgid "One or more objects could not be read."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:571
+#: crates/app-core/src/sharing.rs:624
 msgid "A resource dictionary is also used for a different purpose."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:598
+#: crates/app-core/src/sharing.rs:651
 msgid "Document information"
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:600 crates/app-core/src/sharing.rs:610
-#: crates/app-core/src/sharing.rs:624 crates/app-core/src/sharing.rs:653
+#: crates/app-core/src/sharing.rs:653 crates/app-core/src/sharing.rs:663
+#: crates/app-core/src/sharing.rs:677 crates/app-core/src/sharing.rs:706
 msgid "Inspection reached its processing limit."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:606
+#: crates/app-core/src/sharing.rs:659
 msgid "Inspection reached the object limit."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:669
+#: crates/app-core/src/sharing.rs:722
 msgid "The file contains an earlier revision."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:672
+#: crates/app-core/src/sharing.rs:725
 msgid "The document structure or revision history could not be fully read."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:767
+#: crates/app-core/src/sharing.rs:820
 msgid "The owner password is required to clean this document."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:804 crates/app-core/src/sharing.rs:825
+#: crates/app-core/src/sharing.rs:857 crates/app-core/src/sharing.rs:878
 msgid "The rewritten file failed verification. No copy was saved."
 msgstr ""
 
-#: crates/app-core/src/sharing.rs:812
+#: crates/app-core/src/sharing.rs:865
 msgid "The rewritten file could not be opened for verification."
 msgstr ""
 
@@ -10232,10 +10375,6 @@ msgstr "Fontes"
 #: crates/optimize/src/stats.rs:40
 msgid "Page content"
 msgstr "Conteúdo das páginas"
-
-#: crates/optimize/src/stats.rs:42
-msgid "Attachments"
-msgstr "Anexos"
 
 #: crates/optimize/src/stats.rs:43
 msgid "Other data"

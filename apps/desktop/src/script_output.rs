@@ -31,6 +31,34 @@ pub fn query(s: &mut State, ui: &AppWindow, key: &str) -> Option<Result<String, 
             .get_file_scan()
             .to_string(),
         "security.autoscan" => s.settings.system.scan_pdfs_on_open.to_string(),
+        "security.summary" => ui
+            .global::<crate::SharingState>()
+            .get_security_summary()
+            .to_string(),
+        "security.explain" => ui
+            .global::<crate::SharingState>()
+            .get_security_explain()
+            .to_string(),
+        "security.level" => ui
+            .global::<crate::SharingState>()
+            .get_security_level()
+            .to_string(),
+        "security.checks" => ui
+            .global::<crate::SharingState>()
+            .get_security_checks()
+            .iter()
+            .map(|c| format!("{}: {}", c.name, c.status))
+            .collect::<Vec<_>>()
+            .join(" | "),
+        "security.clamav" => ui.global::<crate::SharingState>().get_clamav().to_string(),
+        "security.scan-status" => ui
+            .global::<crate::SharingState>()
+            .get_scan_status()
+            .to_string(),
+        "security.note" => ui
+            .global::<crate::SharingState>()
+            .get_checked_note()
+            .to_string(),
         "security.issue" => ui
             .global::<crate::SharingState>()
             .get_security_issue()

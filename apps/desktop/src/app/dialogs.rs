@@ -71,6 +71,7 @@ impl App {
                 if s.tab_ref().is_some() {
                     st.set_dialog(kind);
                     super::incoming::sync(s, ui);
+                    super::incoming::probe_clamav();
                 }
                 return;
             }

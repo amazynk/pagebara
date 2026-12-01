@@ -85,3 +85,16 @@ click "All tools" 300
 move "Join the community on Discord" 400
 screenshot 08-menu.png
 key escape
+# The welcome screen's footer opens the publisher's site and the community invite in the
+# browser (recorded here instead).
+call record-external
+click "Made by Amazynk" 150
+assert external.last == open https://amazynk.com/
+click "Join us on Discord" 150
+assert external.last == open https://amazynk.com/discord/
+move "Join us on Discord" 150
+screenshot 08-welcome-footer.png
+key ctrl+k
+type "Visit amazynk.com" 250
+key return
+assert external.count == 3

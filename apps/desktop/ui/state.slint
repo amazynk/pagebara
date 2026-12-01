@@ -525,6 +525,8 @@ export global AppState {
     callback open-discord();
     // Opens the page of another Amazynk app ("zynk", "specular", "dozed") in the browser.
     callback open-app(app: string);
+    // Opens a help page on the Pagebara website: "security" or "clamav".
+    callback open-help(topic: string);
     callback about();
     // check-updates, check-now, install-update, skip-update,
     // update-later.

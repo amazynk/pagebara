@@ -1,18 +1,33 @@
 import { Theme } from "theme.slint";
 import { RowLayout } from "components/row.slint";
 import { AppState, DialogKind } from "state.slint";
-import { Button } from "components/button.slint";
-import { Dialog, KeepInView } from "components/panel.slint";
+import { Button, IconButton, Pressable } from "components/button.slint";
+import { Dialog, Divider, KeepInView } from "components/panel.slint";
 import { Check } from "components/controls.slint";
-import { Heading, Body, Hint, ErrorText, Buttons, Note } from "components/dialog-parts.slint";
+import { Heading, Body, Hint, ErrorText, Buttons, Note, Verdicts } from "components/dialog-parts.slint";
 
 export struct SharingRow { heading: string, label: string, page: int, tool: int, action: string, can-mark: bool }
+
+// One line of the security report: what was checked, how it went, and what was found.
+// `level`: -1 still checking, 0 fine, 1 worth a look, 2 dangerous, 3 not checked.
+export struct SecurityCheck { name: string, level: int, status: string, details: [string] }
 
 export global SharingState {
     in property <string> security-issue;
     in property <bool> alert-dismissed;
     out property <string> security-alert: alert-dismissed ? "" : security-issue;
+    // The verdict: the same levels as a SecurityCheck.
+    in property <int> security-level: -1;
     in property <string> security-summary;
+    // What the verdict means for the reader, in a sentence or two.
+    in property <string> security-explain;
+    in property <[SecurityCheck]> security-checks;
+    in property <int> scan-level: 3;
+    in property <string> scan-status;
+    // Whether ClamAV answers on this device: 0 not known yet, 1 yes, 2 no.
+    in property <int> clamav;
+    // A note under the shield that an opened PDF was checked.
+    in property <bool> checked-note;
     in property <[string]> security-rows;
     in property <string> security-limit;
     in property <bool> security-match;
@@ -37,15 +52,60 @@ export global SharingState {
     in-out property <bool> attachments;
 }
 
+// The strip over the pages after a PDF tried something Pagebara blocked or found worth a look.
 export component SecurityBanner inherits Rectangle {
+    property <color> tone: SharingState.security-match ? Theme.danger : Theme.warning;
     background: SharingState.security-match ? Theme.danger-soft : Theme.warning-soft;
-    height: layout.preferred-height;
+    height: max(38px, layout.preferred-height);
+    accessible-role: none;
     layout := RowLayout {
-        padding: 6px; spacing: 8px;
-        Image { source: @image-url("icons/shield-alert.svg"); width: 18px; height: 18px; colorize: SharingState.security-match ? Theme.danger : Theme.warning; }
-        Body { text: SharingState.security-alert; color: Theme.text; accessible-role: text; accessible-live-region: polite; vertical-alignment: center; horizontal-stretch: 1; }
-        Button { text: @tr("Review security"); clicked => { AppState.show-dialog(DialogKind.incoming); } }
-        Button { text: @tr("Dismiss alert"); clicked => { AppState.dialog-action("dismiss-security",""); } }
+        padding-left: 14px;
+        padding-right: 6px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 10px;
+        Image {
+            source: @image-url("icons/shield-alert.svg");
+            width: 18px;
+            height: 18px;
+            cross-axis-self-alignment: center;
+            colorize: root.tone;
+            accessible-role: none;
+        }
+        Text {
+            text: SharingState.security-alert;
+            color: Theme.text;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: text;
+            accessible-live-region: polite;
+        }
+        Text {
+            text: SharingState.security-explain;
+            color: Theme.muted;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+            accessible-role: text;
+        }
+        Button {
+            text: @tr("Review security");
+            height: 28px;
+            cross-axis-self-alignment: center;
+            clicked => { AppState.show-dialog(DialogKind.incoming); }
+        }
+        IconButton {
+            icon: @image-url("icons/close.svg");
+            icon-size: 14px;
+            label: @tr("Dismiss alert");
+            cross-axis-self-alignment: center;
+            clicked => { AppState.dialog-action("dismiss-security",""); }
+        }
+    }
+    Rectangle {
+        y: root.height - 1px;
+        height: 1px;
+        background: Theme.border;
     }
 }
 
@@ -65,28 +125,168 @@ export component SharingBanner inherits Rectangle {
     }
 }
 
+// The mark at the start of a line of the security report.
+component LevelMark inherits Rectangle {
+    in property <int> level;
+    property <int> verdict: level == 0 ? 0 : level == 1 ? 1 : level == 2 ? 3 : 2;
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: level < 0 ? Theme.track : Verdicts.soft[verdict];
+    accessible-role: none;
+    Text {
+        text: level < 0 ? "…" : level == 3 ? "–" : Verdicts.marks[verdict];
+        color: level < 0 || level == 3 ? Theme.muted : Verdicts.colours[verdict];
+        font-size: 11px;
+        font-weight: 700;
+    }
+}
+
+component CheckLine inherits HorizontalLayout {
+    in property <string> name;
+    in property <int> level;
+    in property <string> status;
+    in property <[string]> details;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    spacing: 10px;
+    accessible-role: text;
+    accessible-label: root.name + ": " + root.status;
+    VerticalLayout {
+        alignment: start;
+        LevelMark { level: root.level; }
+    }
+    Text {
+        text: root.name;
+        width: 118px;
+        color: Theme.text;
+        font-weight: 600;
+        accessible-role: none;
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 3px;
+        Text {
+            text: root.status;
+            color: root.level == 1 ? Theme.warning : root.level == 2 ? Theme.danger : Theme.muted;
+            font-weight: root.level == 1 || root.level == 2 ? 600 : 400;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        for d in root.details: Hint { text: d; accessible-role: text; }
+        @children
+    }
+}
+
+// A link in the accent colour with an arrow, for pages on the publisher's site.
+component WebLink inherits Pressable {
+    in property <string> text: root.label;
+    arrows: false;
+    height: t.preferred-height + 4px;
+    width: row.preferred-width;
+    border-radius: 4px;
+    row := RowLayout {
+        spacing: 3px;
+        t := Text {
+            text: root.text;
+            color: Theme.accent-fg;
+            font-size: Theme.font-small;
+            font-weight: 500;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        Image {
+            source: @image-url("icons/arrow.svg");
+            colorize: Theme.accent-fg;
+            width: 11px;
+            height: 11px;
+            cross-axis-self-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
 export component IncomingDialog inherits Dialog {
+    property <int> level: SharingState.security-level;
+    property <int> verdict: level == 0 ? 0 : level == 1 ? 1 : level == 2 ? 3 : 2;
     title: @tr("Document security");
-    card-width: 600px;
-    Heading { text: root.title; }
-    Body { text: SharingState.security-summary; }
-    if SharingState.security-rows.length > 0: KeepInView {
-        height: min(174px, evidence.preferred-height);
-        inner-height: evidence.preferred-height;
-        evidence := VerticalLayout {
-            width: parent.width - 8px;
-            spacing: 6px;
-            for row in SharingState.security-rows: Body { text: row; accessible-role: text; }
+    description: SharingState.security-summary;
+    card-width: 580px;
+    HorizontalLayout {
+        spacing: 14px;
+        Rectangle {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: root.level < 0 ? Theme.track : Verdicts.soft[root.verdict];
+            accessible-role: none;
+            Image {
+                source: root.level == 0 ? @image-url("icons/shield.svg") : root.level < 0 ? @image-url("icons/shield-outline.svg") : @image-url("icons/shield-alert.svg");
+                width: 26px;
+                height: 26px;
+                colorize: root.level < 0 ? Theme.muted : Verdicts.colours[root.verdict];
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+            Heading { text: SharingState.security-summary; accessible-live-region: polite; }
+            if SharingState.security-explain != "": Body { text: SharingState.security-explain; accessible-role: text; }
+            // In a row of its own: a link's fixed width would narrow the text above it.
+            if SharingState.security-level >= 0: HorizontalLayout {
+                alignment: start;
+                WebLink {
+                    label: @tr("How Pagebara checks PDFs");
+                    description: @tr("Opens a page on the Pagebara website.");
+                    clicked => { AppState.open-help("security"); }
+                }
+            }
+        }
+    }
+    Rectangle {
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: Theme.border;
+        background: Theme.canvas;
+        VerticalLayout {
+            padding-top: 3px;
+            padding-bottom: 3px;
+            for c[i] in SharingState.security-checks: VerticalLayout {
+                if i > 0: Divider { }
+                CheckLine { name: c.name; level: c.level; status: c.status; details: c.details; }
+            }
+            Divider { }
+            CheckLine {
+                name: @tr("Malware scan");
+                level: SharingState.scan-level;
+                status: SharingState.scan-status;
+                if SharingState.clamav == 1: RowLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    padding-top: 4px;
+                    Button {
+                        text: @tr("Scan this PDF");
+                        height: 28px;
+                        enabled: !SharingState.file-scanning;
+                        clicked => { AppState.dialog-action("scan-pdf",""); }
+                    }
+                }
+                if SharingState.clamav == 2 && SharingState.scan-level != 0 && SharingState.scan-level != 2: HorizontalLayout {
+                    alignment: start;
+                    WebLink {
+                        label: @tr("Set up ClamAV");
+                        description: @tr("Opens a page on the Pagebara website.");
+                        clicked => { AppState.open-help("clamav"); }
+                    }
+                }
+            }
         }
     }
     if SharingState.security-limit != "": Note { text: @tr("Security check incomplete. {}", SharingState.security-limit); level: 1; }
-    Heading { text: @tr("Malware scan"); font-size: Theme.font-body; }
-    Body { text: SharingState.file-scan; accessible-live-region: polite; }
-    Button { text: @tr("Scan this PDF"); enabled: !SharingState.file-scanning; clicked => { AppState.dialog-action("scan-pdf",""); } }
-    Hint { text: AppState.encrypted
-        ? @tr("ClamAV scans the saved PDF on this device. The password may prevent it from checking the contents.")
-        : @tr("ClamAV scans the last saved version of this PDF on this device."); }
-    Check {
+    if SharingState.clamav == 1: Check {
         text: @tr("Scan PDFs with local ClamAV before opening");
         checked: SharingState.scan-on-open;
         toggled => { AppState.dialog-action("scan-on-open", self.checked ? "on" : "off"); }

@@ -85,6 +85,7 @@ export global PaletteState {
         { id: "shortcuts", title: @tr("Keyboard shortcuts"), group: AppState.app-name, shortcut: "F1", icon: @image-url("icons/keyboard.svg"), enabled: true },
         { id: "settings", title: @tr("Settings"), group: AppState.app-name, shortcut: "Ctrl+,", icon: @image-url("icons/gear.svg"), enabled: true },
         { id: "discord", title: @tr("Join the community on Discord"), group: AppState.app-name, icon: @image-url("icons/chat.svg"), enabled: AppState.discord-available },
+        { id: "website", title: @tr("Visit amazynk.com"), group: AppState.app-name, icon: @image-url("icons/amazynk.svg"), enabled: true },
         { id: "about", title: @tr("About {}", AppState.app-name), group: AppState.app-name, icon: @image-url("icons/info.svg"), enabled: true },
     ];
     // Runs the command `id`.
@@ -179,6 +180,8 @@ export global PaletteState {
             AppState.show-dialog(DialogKind.settings);
         } else if id == "discord" {
             AppState.open-discord();
+        } else if id == "website" {
+            AppState.open-website();
         } else if id == "about" {
             AppState.about();
         } else if id == "recent-0" {

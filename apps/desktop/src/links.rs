@@ -19,6 +19,17 @@ pub fn app_page(app: &str) -> Option<&'static str> {
     }
 }
 
+/// A help page on the Pagebara website. `None` for a topic that has no page.
+pub fn help_page(topic: &str) -> Option<&'static str> {
+    match topic {
+        // What the security report checks, on opening and before sharing.
+        "security" => Some("https://amazynk.com/pagebara/security/"),
+        // Installing and starting ClamAV for the optional malware scan.
+        "clamav" => Some("https://amazynk.com/pagebara/clamav/"),
+        _ => None,
+    }
+}
+
 pub fn open(url: &str) {
     if url.is_empty() || crate::script::record_external("open", url) {
         return;
@@ -32,8 +43,9 @@ pub fn open(url: &str) {
 mod tests {
     use super::*;
 
-    /// The About page's rows open exactly these pages: plain https addresses on the
-    /// publisher's site, with no query or fragment that could say who clicked.
+    /// The About page's rows and the security report's help links open exactly these
+    /// pages: plain https addresses on the publisher's site, with no query or fragment that
+    /// could say who clicked.
     #[test]
     fn app_pages_are_plain_links_to_the_publishers_site() {
         for app in ["specular", "dozed"] {
@@ -41,6 +53,12 @@ mod tests {
             assert_eq!(url, format!("{WEBSITE_URL}{app}/"));
             assert!(!url.contains(['?', '#']), "{url}");
         }
+        for topic in ["security", "clamav"] {
+            let url = help_page(topic).unwrap();
+            assert_eq!(url, format!("{WEBSITE_URL}pagebara/{topic}/"));
+            assert!(!url.contains(['?', '#']), "{url}");
+        }
+        assert_eq!(help_page("pagebara"), None);
         let zynk = app_page("zynk").unwrap();
         assert_eq!(zynk, "https://zynk.it/");
         assert!(!zynk.contains(['?', '#']), "{zynk}");

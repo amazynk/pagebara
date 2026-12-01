@@ -16,6 +16,8 @@ pub use review::{AttachmentScanner, Review, ReviewRow, ScanResult, review, revie
 const MAX_VALUES: usize = 1_000_000;
 const MAX_OBJECTS: usize = 100_000;
 const MAX_ROWS: usize = 80;
+/// The priority of an alert about something the PDF asks for when it opens.
+const OPEN_PRIORITY: u8 = 4;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Choices {
@@ -40,11 +42,28 @@ pub struct Inspection {
     attachment_refs: HashSet<u32>,
     files: Vec<(String, pagebara_syntax::ObjRef)>,
     omitted_files: bool,
+    web_links: HashSet<String>,
+}
+
+/// The part of the security report an alert belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AlertKind {
+    /// JavaScript, which Pagebara never runs.
+    Script,
+    /// Opening a website or another file, sending form data or playing media.
+    Action,
+    /// A link with an address Pagebara does not open.
+    Link,
+    /// An attachment named like a program or a script.
+    Attachment,
 }
 
 #[derive(Debug)]
 pub struct SecurityAlert {
     priority: u8,
+    pub kind: AlertKind,
+    /// The PDF asks for it as soon as it opens.
+    pub on_open: bool,
     /// The shorter finding that this detail explains, such as "JavaScript action".
     general: Option<String>,
     /// What Pagebara did or found when opening the PDF.
@@ -54,7 +73,24 @@ pub struct SecurityAlert {
 }
 
 impl Inspection {
-    fn alert(&mut self, priority: u8, title: String, detail: String, general: Option<&str>) {
+    /// The number of distinct web addresses that links and actions point to.
+    pub fn web_links(&self) -> usize {
+        self.web_links.len()
+    }
+
+    /// The number of attached files found, and whether there were more than were listed.
+    pub fn attachments(&self) -> (usize, bool) {
+        (self.files.len(), self.omitted_files)
+    }
+
+    fn alert(
+        &mut self,
+        priority: u8,
+        kind: AlertKind,
+        title: String,
+        detail: String,
+        general: Option<&str>,
+    ) {
         if self
             .security
             .iter()
@@ -71,6 +107,8 @@ impl Inspection {
                 index,
                 SecurityAlert {
                     priority,
+                    kind,
+                    on_open: priority == OPEN_PRIORITY,
                     general: general.map(str::to_owned),
                     title,
                     detail,
@@ -123,7 +161,7 @@ impl Trigger<'_> {
 
     fn alert(self, report: &mut Inspection, kind: Action, action: &str) {
         let priority = match self {
-            Self::Open => 4,
+            Self::Open => OPEN_PRIORITY,
             Self::Event(_) => 3,
             Self::Widget => 2,
             Self::Unspecified => 1,
@@ -135,8 +173,13 @@ impl Trigger<'_> {
             (Action::BlockedWeb, _) => tr!("Link blocked"),
             _ => action.to_owned(),
         };
+        let group = match kind {
+            Action::Script => AlertKind::Script,
+            Action::BlockedWeb => AlertKind::Link,
+            _ => AlertKind::Action,
+        };
         let general = (!matches!(self, Self::Unspecified)).then_some(action);
-        report.alert(priority, title, self.describe(action), general);
+        report.alert(priority, group, title, self.describe(action), general);
     }
 }
 
@@ -314,6 +357,14 @@ fn inspect_dict(
     }
     if let Some(kind) = external_action(doc, d) {
         report.found.actions = true;
+        if matches!(kind, Action::Web)
+            && report.web_links.len() < MAX_OBJECTS
+            && let Some(uri) = doc.get_in(d, b"URI").as_string()
+        {
+            report
+                .web_links
+                .insert(String::from_utf8_lossy(uri).into_owned());
+        }
         let label = action_label(doc, d, kind);
         if !matches!(kind, Action::Web) {
             Trigger::Unspecified.alert(report, kind, &label);
@@ -432,6 +483,7 @@ fn inspect_dict(
                 report.found.actions = true;
                 report.alert(
                     1,
+                    AlertKind::Script,
                     tr!("JavaScript found"),
                     tr!("This PDF lists document scripts."),
                     None,
@@ -486,6 +538,7 @@ fn inspect_dict(
             }) {
                 report.alert(
                     2,
+                    AlertKind::Attachment,
                     tr!("Check this attachment"),
                     tr!(
                         "“{}” has a file extension used by programs or scripts.",
@@ -921,6 +974,30 @@ mod tests {
                 .iter()
                 .any(|a| a.title == "Check this attachment" && a.detail.contains("appendix.Ps1"))
         );
+        let kinds: Vec<_> = report.security.iter().map(|a| a.kind).collect();
+        assert!(kinds.contains(&AlertKind::Link) && kinds.contains(&AlertKind::Attachment));
+        assert_eq!(report.attachments(), (1, false));
+        assert_eq!(report.web_links(), 0);
+    }
+
+    #[test]
+    fn web_links_are_counted_once_per_address() {
+        let doc = Document::open(test_pdf::classic(
+            &[
+                "<</Type/Catalog/Pages 2 0 R/OpenAction<</S/JavaScript/JS(1)>>>>",
+                "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+                "<</Type/Page/Parent 2 0 R/Annots[\
+             <</Subtype/Link/A<</S/URI/URI(https://example.org/a)>>>>\
+             <</Subtype/Link/A<</S/URI/URI(https://example.org/a)>>>>\
+             <</Subtype/Link/A<</S/URI/URI(https://example.org/b)>>>>]>>",
+            ],
+            1,
+        ))
+        .unwrap();
+        let report = inspect(&doc);
+        assert_eq!(report.web_links(), 2);
+        assert_eq!(report.attachments(), (0, false));
+        assert_eq!(report.security[0].kind, AlertKind::Script);
     }
 
     #[test]

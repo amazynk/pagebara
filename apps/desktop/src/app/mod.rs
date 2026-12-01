@@ -627,6 +627,11 @@ impl App {
                 links::open(url);
             }
         });
+        on!(st.on_open_help, |_app, _s, _ui, topic| {
+            if let Some(url) = links::help_page(&topic) {
+                links::open(url);
+            }
+        });
         on!(st.on_about, |app, s, ui| app.show_about(s, ui));
         on!(st.on_set_theme, |app, s, ui, choice| {
             s.settings.theme = access::choice_of(choice);
@@ -1275,7 +1280,10 @@ impl App {
                     }
                     app.clear_message(s, ui);
                     match opened {
-                        Opened::Ready(session) => app.add_tab(s, ui, *session, security),
+                        Opened::Ready(session) => {
+                            app.add_tab(s, ui, *session, security);
+                            incoming::note_checked(app, s, ui);
+                        }
                         Opened::Locked(pending) => app.ask_password(s, ui, pending, security),
                     }
                 }

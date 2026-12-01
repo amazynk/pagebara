@@ -20,6 +20,8 @@ export component ToolButton inherits Rectangle {
     in property <bool> caret;
     in property <bool> danger;
     in property <bool> warning;
+    // All is well: the icon alone turns green, the name keeps its colour.
+    in property <bool> ok;
     // A filled button, for the step that finishes a tool's work.
     in property <bool> primary;
     callback clicked;
@@ -78,7 +80,7 @@ export component ToolButton inherits Rectangle {
         source: root.icon;
         width: 16px;
         height: 16px;
-        colorize: root.fg;
+        colorize: root.ok && root.enabled && !root.primary && !root.checked ? Theme.success : root.fg;
         accessible-role: none;
     }
     txt := Text {

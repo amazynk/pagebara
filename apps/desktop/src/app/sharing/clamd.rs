@@ -44,6 +44,33 @@ impl Scanner {
     }
 }
 
+/// Whether a ClamAV daemon answers on this device, so the security report can say so
+/// before anything is scanned.
+pub(in crate::app) fn available() -> bool {
+    let Ok(mut s) = connect() else { return false };
+    if s.write_all(b"zPING\0").is_err() {
+        return false;
+    }
+    let until = Instant::now() + Duration::from_secs(1);
+    let mut reply = Vec::new();
+    let mut buf = [0u8; 16];
+    while Instant::now() < until && reply.len() < 16 && !reply.contains(&0) {
+        match s.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => reply.extend_from_slice(&buf[..n]),
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock
+                        | io::ErrorKind::TimedOut
+                        | io::ErrorKind::Interrupted
+                ) => {}
+            Err(_) => return false,
+        }
+    }
+    reply.starts_with(b"PONG")
+}
+
 trait Connection: Read + Write {}
 impl<T: Read + Write> Connection for T {}
 

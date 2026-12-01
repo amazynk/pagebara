@@ -58,9 +58,13 @@ key escape
 assert file.exists:$OUT/sharing-cleaned.pdf == true
 open "$OUT/sharing-cleaned.pdf"
 assert security.issue ==
+assert security.level == 0
 click "Document security" 150
 assert dialog == incoming
 assert security.findings ==
+assert security.summary == Nothing suspicious
+assert security.checks contains Links: No web links
+screenshot 38-incoming-clean.png
 click "Done" 150
 click "sharing.pdf" 200
 assert title == sharing.pdf
@@ -191,14 +195,20 @@ call language tr
 await security.alert == JS eylemi engellendi 20000
 call language en
 await security.alert == JS action blocked 20000
+assert security.explain contains Pagebara doesn’t run scripts, so nothing ran.
 click "Review security"
 assert dialog == incoming
 assert security.findings == JavaScript action · When this PDF opens
 assert security.scan == Not scanned for malware yet.
-click "Scan PDFs with local ClamAV before opening"
-assert security.autoscan == true
-click "Scan PDFs with local ClamAV before opening"
-assert security.autoscan == false
+assert security.summary == JS action blocked
+assert security.checks contains Scripts: 1 found · never run
+assert security.checks contains Actions: None found
+assert security.checks contains Attachments: 3 files
+# Without a ClamAV service the report says so and offers its setup page.
+await security.clamav == 2 3000
+assert security.scan-status contains ClamAV isn’t running
+click "Set up ClamAV" 150
+assert external.last == open https://amazynk.com/pagebara/clamav/
 screenshot 38-incoming-security.png
 click #IncomingDialog::sharing-review
 await sharing.ready == true 20000
@@ -221,7 +231,7 @@ assert redact.clean == true
 key escape
 assert page.text:1 !contains SPRING-CEDAR-27
 assert page.text:1 contains Vendor handoff
-assert external.count == 1
+assert external.count == 2
 key ctrl+k
 type "security audit" 200
 key return

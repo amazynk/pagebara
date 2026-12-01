@@ -26,7 +26,7 @@ fn enabled(ui: &AppWindow, cmd: AppMenuCommand) -> bool {
 }
 
 /// The Help menu's commands. In the All tools list they are under the app's name.
-const HELP: [&str; 2] = ["shortcuts", "discord"];
+const HELP: [&str; 3] = ["shortcuts", "discord", "website"];
 /// Commands of the All tools list that the application menu has already.
 const IN_APP_MENU: [&str; 2] = ["settings", "about"];
 /// Commands that start a new part of their menu.
@@ -208,6 +208,7 @@ mod tests {
             item("shortcuts", "Pagebara"),
             item("settings", "Pagebara"),
             item("discord", "Pagebara"),
+            item("website", "Pagebara"),
             item("about", "Pagebara"),
         ];
         let menus = bar_menus(&items);
@@ -230,7 +231,10 @@ mod tests {
         );
         assert_eq!(menus[2].role, BarRole::Window);
         assert_eq!(menus[3].role, BarRole::Help);
-        assert_eq!(menus[3].items, [cmd("shortcuts"), cmd("discord")]);
+        assert_eq!(
+            menus[3].items,
+            [cmd("shortcuts"), cmd("discord"), cmd("website")]
+        );
         // No command is in the bar twice, and none of the application menu's is in it.
         let all: Vec<&BarItem> = menus.iter().flat_map(|m| &m.items).collect();
         for id in IN_APP_MENU {
