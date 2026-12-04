@@ -80,7 +80,7 @@ jobs:
       # Script::files, or the app offers to download the missing ones instead of recognising.
       - name: Cache OCR models
         id: models
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .ocr-models
           key: ocr-models-5-${{ hashFiles('crates/ocr/src/model.rs') }}
