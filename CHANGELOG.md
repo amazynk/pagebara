@@ -6,6 +6,13 @@ All notable changes to Pagebara are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-11
+
+### Changed
+
+- **The macOS disk image is signed and notarised.** macOS now opens Pagebara without the
+  warning about an unidentified developer. The Windows installer is not signed yet.
+
 ## [0.3.1] - 2026-12-02
 
 The first published 0.3 release. It also brings everything listed under 0.3.0, which was
@@ -293,7 +300,8 @@ The first public release.
   page colours and live text. It is built in CI and is not packaged for release yet.
 - **Packages.** AppImage, .deb, MSI and DMG.
 
-[Unreleased]: https://github.com/amazynk/pagebara/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/amazynk/pagebara/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/amazynk/pagebara/releases/tag/v0.3.2
 [0.3.1]: https://github.com/amazynk/pagebara/releases/tag/v0.3.1
 [0.2.4]: https://github.com/amazynk/pagebara/releases/tag/v0.2.4
 [0.2.3]: https://github.com/amazynk/pagebara/releases/tag/v0.2.3
