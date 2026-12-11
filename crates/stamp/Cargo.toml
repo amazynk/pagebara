@@ -17,7 +17,7 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 # The local time zone for {date} and {time} (the system's zone database, /etc/localtime).
-jiff = "0.2"
+jiff = "1.1"
 
 [dev-dependencies]
 pagebara-render.workspace = true
