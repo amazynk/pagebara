@@ -5,7 +5,7 @@
 #
 # BIN may be a universal binary (lipo -create of the x86_64 and aarch64 builds).
 #
-# Signing and notarisation run only when their CI secrets are set; no certificate exists yet:
+# Signing and notarisation run only when their CI secrets are set:
 #   MACOS_CERT_P12, MACOS_CERT_PASSWORD   base64 Developer ID Application .p12 and its password
 #   MACOS_SIGN_IDENTITY                   e.g. "Developer ID Application: NAME (TEAMID)"
 #   MACOS_NOTARY_APPLE_ID, MACOS_NOTARY_TEAM_ID, MACOS_NOTARY_PASSWORD (app-specific password)
@@ -39,6 +39,7 @@ if [ -n "${MACOS_CERT_P12:-}" ]; then
     security set-keychain-settings -lut 3600 "$kc"
     security unlock-keychain -p "$kcpass" "$kc"
     security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$kc"
+    security set-key-partition-list -S apple-tool:,apple: -s -k "$kcpass" "$kc" >/dev/null
     security list-keychain -d user -s "$kc"
     codesign --force --options runtime --timestamp --sign "$MACOS_SIGN_IDENTITY" "$app"
 else
